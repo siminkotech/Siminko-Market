@@ -10,6 +10,7 @@ import Modules from './Modules'
 import { envoyerPhotos, supprimerPhotos, urlPhoto } from './photos'
 
 import ChampsFournisseur from './ChampsFournisseur'
+import Marges from './Marges'
 import { cout, detecter, FOURNISSEURS, useSources } from './sources'
 import { enFcfa, lireTaux } from './devise'
 import { lireListe, options } from './variantes'
@@ -99,6 +100,7 @@ function Gestion() {
 
   return (
     <Cadre vue={vue} aller={setVue} produits={liste}>
+      {vue === 'ventes' && <Marges />}
       {(vue === 'tableau' || vue === 'ventes') && <Tableau vue={vue} produits={liste} sources={sources} aller={setVue} />}
       <main className="mx-auto max-w-6xl space-y-6" hidden={vue === 'tableau' || vue === 'ventes'}>
       <p role="status">{etat || message}</p>
