@@ -141,7 +141,7 @@ function Gestion() {
       <ul className="divide-y divide-ink/10 rounded-lg bg-white">
         {liste.map(p => (
           <li key={p.id} className="flex items-center gap-3 p-3">
-            <span className="flex-1">{p.nom}<span className="block text-sm">{fcfa(p.prix)}{p.prixGnf ? `, ${p.prixGnf.toLocaleString('fr-FR')} GNF` : ', pas de prix GNF'}{p.rupture && ' (rupture)'}</span>
+            <span className="flex-1">{p.nom}<span className="montant block text-sm">{fcfa(p.prix)}{p.prixGnf ? `, ${p.prixGnf.toLocaleString('fr-FR')} GNF` : ', pas de prix GNF'}{p.rupture && ' (rupture)'}</span>
               {(p.tailles?.length || p.couleurs?.length) ? <span className="block text-sm">{options(p.tailles?.join(' / ') ?? '', p.couleurs?.join(' / ') ?? '')}</span> : null}
               {sources?.[p.id] && <span className="block text-sm">
                 <a href={sources[p.id].lien} target="_blank" rel="noreferrer" className="underline">{FOURNISSEURS[sources[p.id].fournisseur]}</a>

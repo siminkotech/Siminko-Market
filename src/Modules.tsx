@@ -45,13 +45,13 @@ export default function Modules({ vue, produits, sources, recharger }: { vue: Vu
   const clients = [...new Map(cmds.map(c => [c.telephone, c])).values()]
 
   let contenu: ReactNode
-  if (vue === 'paiements') contenu = <Grille titres={['Commande', 'Client', 'Montant', 'Capture', 'Paiement']} lignes={cmds.map(c => [`#${c.id}`, c.nom, argent(c.total, c.devise), c.preuve ? <button className={bouton} onClick={() => preuve(c.preuve!)}>Voir</button> : 'Aucune', choix(c, 'paiement')])} />
+  if (vue === 'paiements') contenu = <Grille titres={['Commande', 'Client', 'Montant', 'Capture', 'Paiement']} lignes={cmds.map(c => [`#${c.id}`, c.nom, <b className="montant">{argent(c.total, c.devise)}</b>, c.preuve ? <button className={bouton} onClick={() => preuve(c.preuve!)}>Voir</button> : 'Aucune', choix(c, 'paiement')])} />
   else if (vue === 'livraisons') contenu = <Grille titres={['Commande', 'Client', 'Téléphone', 'Adresse', 'Statut']} lignes={cmds.map(c => [`#${c.id}`, c.nom, c.telephone, c.adresse, choix(c, 'statut')])} />
   else if (vue === 'clients') contenu = <Grille titres={['Nom', 'Téléphone', 'Adresse', 'Commandes']} lignes={clients.map(c => [c.nom, c.telephone, c.adresse, cmds.filter(x => x.telephone === c.telephone).length])} />
   else if (vue === 'achats') contenu = <Grille titres={['Commande', 'Produit', 'Qté', 'Coût estimé', 'Acheter chez']} lignes={cmds.filter(c => c.paiement === 'confirme' && ['nouvelle', 'payee', 'preparation'].includes(c.statut)).flatMap(c => c.lignes.map(l => { const s = sources?.[l.produit_id]; return [`#${c.id}`, nom(l.produit_id), l.quantite, s ? `${(cout(s) * l.quantite).toLocaleString('fr-FR')} GNF` : '—', lien(s)] }))} />
   else if (vue === 'fournisseurs') contenu = <Grille titres={['Produit', 'Fournisseur', 'Contact', 'Coût unitaire']} lignes={Object.values(sources ?? {}).map(s => [nom(s.produit_id), lien(s), s.contact || '—', `${cout(s).toLocaleString('fr-FR')} GNF`])} />
   else if (vue === 'categories') contenu = <EditeurCategories produits={produits} />
-  else if (vue === 'promotions') contenu = <Grille titres={['Produit', 'Prix actuel', 'Ancien prix barré (FCFA), vide = pas de promotion']} lignes={produits.map(p => [p.nom, fcfa(p.prix),
+  else if (vue === 'promotions') contenu = <Grille titres={['Produit', 'Prix actuel', 'Ancien prix barré (FCFA), vide = pas de promotion']} lignes={produits.map(p => [p.nom, <b className="montant">{fcfa(p.prix)}</b>,
     <form key={`${p.id}-${p.ancienPrix}`} className="flex gap-2" onSubmit={e => { e.preventDefault(); const v = Number(new FormData(e.currentTarget).get('v')); if (v && v <= p.prix) return setMessage('L’ancien prix doit dépasser le prix actuel.'); void enregistrer('produits', p.id, { ancien_prix: v || null }) }}><input name="v" type="number" min="1" aria-label={`Ancien prix de ${p.nom}`} defaultValue={p.ancienPrix} /><button className={bouton}>Enregistrer</button></form>])} />
   else contenu = <p>Compte connecté : <b>{email}</b> (administrateur). L’ajout d’autres utilisateurs n’est pas encore disponible.</p>
 

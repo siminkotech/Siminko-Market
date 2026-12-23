@@ -65,12 +65,12 @@ export function Cadre({ vue, aller, produits, children }: { vue: Vue; aller: (v:
         <button onClick={() => supabase.auth.signOut()} className="mt-1 flex shrink-0 justify-center gap-2 border-t border-white/10 pt-1"><LogOut size={18} />Se déconnecter</button>
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <header className="flex h-[72px] shrink-0 items-center gap-4 border-b border-[#E8E7F3] bg-white px-6">
+        <header className="flex h-[50px] shrink-0 items-center gap-4 border-b border-[#E8E7F3] bg-white px-6">
           <button className="lg:hidden" aria-label="Menu" onClick={() => setOuvert(true)}><Menu /></button>
           <div className="relative max-w-[630px] flex-1">
-            <Search size={18} className="absolute left-4 top-3 text-slate-500" />
-            <input id="recherche" value={q} onChange={e => setQ(e.target.value)} placeholder="Rechercher une commande, un produit, un client..." className="w-full rounded-xl bg-[#F1F1FA] py-3 pl-11 pr-16" />
-            <kbd className="absolute right-3 top-2.5 rounded bg-white px-2 text-xs max-sm:hidden">Ctrl + K</kbd>
+            <Search size={18} className="absolute left-4 top-2 text-slate-500" />
+            <input id="recherche" value={q} onChange={e => setQ(e.target.value)} placeholder="Rechercher une commande, un produit, un client..." className="w-full rounded-xl bg-[#F1F1FA] py-1.5 pl-11 pr-16" />
+            <kbd className="absolute right-3 top-1 rounded bg-white px-2 text-xs max-sm:hidden">Ctrl + K</kbd>
             {s.length > 1 && <div className="absolute inset-x-0 top-12 z-40 rounded-lg border bg-white p-2 shadow-lg">
               <p className="font-bold">Produits</p>
               {produits.filter(p => p.nom.toLowerCase().includes(s)).slice(0, 5).map(p => <button key={p.id} className="block w-full py-1 text-left" onClick={() => va('produits')}>{p.nom}</button>)}
@@ -79,10 +79,10 @@ export function Cadre({ vue, aller, produits, children }: { vue: Vue; aller: (v:
             </div>}
           </div>
           <button className="relative ml-auto" aria-label={`${nouvelles} nouvelles commandes`} onClick={() => va('commandes')}><Bell />{nouvelles > 0 && <span className="absolute -right-2 -top-2 rounded-full bg-[#EF4444] px-1.5 text-[10px] text-white">{nouvelles}</span>}</button>
-          <span className="rounded-xl bg-[#F1F1FA] px-3 py-2 font-semibold max-sm:hidden">🇫🇷 FR</span>
-          <label className="flex items-center gap-2 rounded-xl bg-[#F1F1FA] px-3 py-2 font-semibold"><CalendarDays size={16} /><span className="max-xl:hidden">{jour(depuis(jours - 1))} – {jour(depuis(0))}/{new Date().getFullYear()}</span>
+          <span className="rounded-xl bg-[#F1F1FA] px-3 py-1 font-semibold max-sm:hidden">🇫🇷 FR</span>
+          <label className="flex items-center gap-2 rounded-xl bg-[#F1F1FA] px-3 py-1 font-semibold"><CalendarDays size={16} /><span className="max-xl:hidden">{jour(depuis(jours - 1))} – {jour(depuis(0))}/{new Date().getFullYear()}</span>
             <select aria-label="Période" value={jours} onChange={e => setJours(Number(e.target.value))} className="bg-transparent">{[7, 30, 90].map(n => <option key={n} value={n}>{n} jours</option>)}</select></label>
-          <button aria-label="Thème clair ou sombre" className="rounded-full bg-[#F1F1FA] p-2.5 text-[#F59E0B]" onClick={() => { localStorage.setItem('theme', sombre ? 'clair' : 'sombre'); setSombre(!sombre) }}>{sombre ? <Moon size={20} /> : <Sun size={20} />}</button>
+          <button aria-label="Thème clair ou sombre" className="rounded-full bg-[#F1F1FA] p-1.5 text-[#F59E0B]" onClick={() => { localStorage.setItem('theme', sombre ? 'clair' : 'sombre'); setSombre(!sombre) }}>{sombre ? <Moon size={20} /> : <Sun size={20} />}</button>
         </header>
         <div className="min-h-0 flex-1 overflow-auto p-3">{children}</div>
         <footer className="flex shrink-0 justify-between border-t border-[#E8E7F3] bg-white px-6 py-2 text-xs"><span><b>SIMINKO MARKET</b> © {new Date().getFullYear()}. Tous droits réservés.</span><span>Version 1.0.0</span></footer>
@@ -157,26 +157,26 @@ export default function Tableau({ vue, produits, sources, aller }: { vue: Vue; p
     const lignes = periode.filter(payee).flatMap(c => c.lignes.map(l => { const src = sources?.[l.produit_id]; const marge = devise === 'GNF' && src && cout(src) ? (l.prix_unitaire - cout(src)) * l.quantite : null; return [jour(new Date(c.creee_le)), c.id, c.nom, produits.find(p => p.id === l.produit_id)?.nom ?? 'Supprimé', l.quantite, l.prix_unitaire, l.quantite * l.prix_unitaire, marge ?? '—'] }))
     return <section className={carte}>{titre(`Ventes détaillées en ${devise}, ${jours} jours`)}
       <select aria-label="Devise" value={devise} onChange={e => setDevise(e.target.value)} className="mb-2 rounded border p-1"><option>GNF</option><option>FCFA</option></select>
-      <p className="mb-2 font-bold">Total : {nb(somme(periode))} {devise} {devise === 'GNF' && `· Bénéfice estimé : ${nb(benefice)} GNF`}</p>
+      <p className="montant mb-2">Total : {nb(somme(periode))} {devise} {devise === 'GNF' && `· Bénéfice estimé : ${nb(benefice)} GNF`}</p>
       <div className="overflow-x-auto"><table className="w-full whitespace-nowrap text-left"><thead><tr>{['Date', 'Commande', 'Client', 'Produit', 'Qté', 'Prix unitaire', 'Total', 'Marge'].map(t => <th key={t}>{t}</th>)}</tr></thead>
-        <tbody>{lignes.map((l, i) => <tr key={i} className="border-t border-[#E8E7F3]">{l.map((v, j) => <td key={j} className="py-1.5">{v}</td>)}</tr>)}</tbody></table></div>
+        <tbody>{lignes.map((l, i) => <tr key={i} className="border-t border-[#E8E7F3]">{l.map((v, j) => <td key={j} className={`py-1.5 ${j > 4 ? 'montant' : ''}`}>{v}</td>)}</tr>)}</tbody></table></div>
       {!lignes.length && <p>Aucune vente confirmée sur la période.</p>}
     </section>
   }
 
   return (
     <main className="flex flex-col gap-3 lg:h-full">
-      <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[linear-gradient(110deg,#0A102F,#6C2BD9,#8150F5)] px-8 py-2 text-white">
-        <div><h1 className="text-[28px] font-bold">Bonjour {NOM} 👋</h1><p>Voici un aperçu de votre boutique aujourd’hui.</p></div>
-        <ChartColumn size={64} className="ml-auto opacity-30 max-sm:hidden" /><ShoppingBag size={72} className="opacity-60 max-sm:hidden" />
+      <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[linear-gradient(110deg,#0A102F,#6C2BD9,#8150F5)] px-6 py-1 text-white">
+        <div><h1 className="text-xl font-bold">Bonjour {NOM} 👋</h1><p>Voici un aperçu de votre boutique aujourd’hui.</p></div>
+        <ChartColumn size={36} className="ml-auto opacity-30 max-sm:hidden" /><ShoppingBag size={40} className="opacity-60 max-sm:hidden" />
         <div className="flex gap-2">
           <select aria-label="Devise" value={devise} onChange={e => setDevise(e.target.value)} className={champ}><option>GNF</option><option>FCFA</option></select>
         </div>
       </section>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map(([nom, val, note, v, c, I]) => <section key={nom} className={`${carte} cursor-pointer transition hover:shadow-md`} role="button" tabIndex={0} onClick={() => aller(nom === 'Commandes' ? 'commandes' : nom.startsWith('Clients') ? 'clients' : 'ventes')}><p className="flex items-center gap-2 font-semibold"><I size={32} color={c} className="rounded-full bg-[#F8F9FD] p-1.5" />{nom}</p><p className="text-2xl font-bold">{val}</p><p className="text-[13px] text-slate-500">{note}</p><Courbe v={v} c={c} /></section>)}
+        {stats.map(([nom, val, note, v, c, I]) => <section key={nom} className={`${carte} !py-1.5 cursor-pointer transition hover:shadow-md`} role="button" tabIndex={0} onClick={() => aller(nom === 'Commandes' ? 'commandes' : nom.startsWith('Clients') ? 'clients' : 'ventes')}><p className="flex items-center gap-2 font-semibold"><I size={22} color={c} className="rounded-full bg-[#F8F9FD] p-1" />{nom}</p><p className="montant text-xl font-bold leading-6">{val}</p><p className="text-[13px] text-slate-500">{note}</p><Courbe v={v} c={c} h="h-4" /></section>)}
       </div>
-      <div className="grid gap-3 lg:grid-rows-[minmax(0,1fr)] lg:min-h-0 lg:flex-[1.15] lg:grid-cols-[2.15fr_1.55fr_1fr]">
+      <div className="grid gap-3 lg:grid-rows-[minmax(0,1fr)] lg:min-h-0 lg:flex-[.95] lg:grid-cols-[2.15fr_1.55fr_1fr]">
         <section className={carte}>{titre('Évolution des ventes')}
           <div className="relative mb-5 ml-10 mr-5 mt-3 h-[calc(100%-4.2rem)] max-lg:h-48">
             {[0, 1, 2, 3, 4].map(i => <div key={i} className="absolute inset-x-0 border-t border-[#E8E7F3]" style={{ bottom: `${i * 25}%` }}><span className="absolute -left-10 -top-2 text-[13px]">{compact(haut * i / 4)}</span></div>)}
@@ -203,7 +203,7 @@ export default function Tableau({ vue, produits, sources, aller }: { vue: Vue; p
         </section>
         <section className={`${carte} overflow-x-auto`}>{titre('Dernières commandes', 'commandes', ShoppingCart)}
           <table className="w-full whitespace-nowrap text-left"><thead className="text-[13px] text-slate-500"><tr><th>N°</th><th>Client</th><th>Montant</th><th>Statut</th><th>Date</th></tr></thead>
-            <tbody>{cmds.slice(0, 5).map(c => <tr key={c.id} className="border-t border-[#E8E7F3]"><td className="py-2">#{c.id}</td><td className="max-w-32 truncate">{c.nom}</td><td>{nb(c.total)} {c.devise}</td><td><span className={`rounded-full px-2 py-0.5 text-[13px] ${STATUTS[c.statut]?.[1]}`}>{STATUTS[c.statut]?.[0] ?? c.statut}</span></td><td>{jour(new Date(c.creee_le))}</td></tr>)}</tbody></table>
+            <tbody>{cmds.slice(0, 5).map(c => <tr key={c.id} className="border-t border-[#E8E7F3]"><td className="py-2">#{c.id}</td><td className="max-w-32 truncate">{c.nom}</td><td className="montant">{nb(c.total)} {c.devise}</td><td><span className={`rounded-full px-2 py-0.5 text-[13px] ${STATUTS[c.statut]?.[1]}`}>{STATUTS[c.statut]?.[0] ?? c.statut}</span></td><td>{jour(new Date(c.creee_le))}</td></tr>)}</tbody></table>
           {!cmds.length && <p>Aucune commande.</p>}
         </section>
         <section className={carte}>{titre('Activités récentes', 'commandes', Activity)}

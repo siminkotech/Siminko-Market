@@ -30,7 +30,7 @@ export default function Commandes() {
       <p role="status">{erreur || (!liste.length && 'Aucune commande.')}</p>
       {liste.map(c => (
         <article key={c.id} className="rounded-lg bg-white p-3 text-sm">
-          <p className="font-semibold">N° {c.id}, {c.nom}, {argent(c.total, c.devise)} ({c.paiement_mode}, {c.pays})</p>
+          <p className="font-semibold">N° {c.id}, {c.nom}, <span className="montant">{argent(c.total, c.devise)}</span> ({c.paiement_mode}, {c.pays})</p>
           <p>{c.telephone}, {c.adresse}</p>
           <ul>
             {c.lignes.map(l => (
@@ -47,7 +47,7 @@ export default function Commandes() {
               </a>
             )}
             <dl>
-              <dt>Montant à retrouver</dt><dd className="text-xl font-extrabold">{argent(c.total, c.devise)}</dd>
+              <dt>Montant à retrouver</dt><dd className="montant text-xl">{argent(c.total, c.devise)}</dd>
               <dt className="mt-1">Commande passée le</dt>
               <dd className="font-semibold">{new Date(c.creee_le).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}</dd>
               {!(c.preuve && images[c.preuve]) && <dd>Pas de capture disponible</dd>}
