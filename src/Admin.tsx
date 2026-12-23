@@ -5,6 +5,7 @@ import { categories, fcfa, type Produit } from './data'
 import { supabase, useProduits } from './supabase'
 
 import Commandes from './Commandes'
+import { envoyerPhotos, supprimerPhotos, urlPhoto } from './photos'
 
 import ReglagesPaiement from './Reglages'
 
@@ -14,6 +15,10 @@ function Gestion() {
   const { produits: liste, etat, recharger } = useProduits()
   const [message, setMessage] = useState('')
   const [edition, setEdition] = useState<Produit | null>(null)
+  const [retirees, setRetirees] = useState<string[]>([])
+  const [envoi, setEnvoi] = useState(false)
+  const gardees = (edition?.photos ?? []).filter(c => !retirees.includes(c))
+  const editer = (p: Produit | null) => { setEdition(p); setRetirees([]); setMessage('') }
 
   async function enregistrer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -21,8 +26,16 @@ function Gestion() {
     const f = new FormData(form)
     const nom = String(f.get('nom')).trim()
     if (!nom) return
+    const fichiers = (f.getAll('photos') as File[]).filter(x => x.size)
+    if (gardees.length + fichiers.length > 4) return setMessage('4 photos maximum par produit.')
+    setEnvoi(true)
+    let nouvelles: string[]
+    try { nouvelles = await envoyerPhotos(fichiers) }
+    catch { setEnvoi(false); return setMessage('Envoi des photos impossible. Utilisez des images JPG ou PNG et vérifiez que photos.sql a été exécuté.') }
     const p = {
       nom,
+      description: String(f.get('description')).trim(),
+      photos: [...gardees, ...nouvelles],
       categorie: String(f.get('categorie')),
       prix: Number(f.get('prix')),
       rupture: f.get('rupture') === 'on',
@@ -32,8 +45,11 @@ function Gestion() {
     const table = supabase.from('produits')
     const { error } = await (edition ? table.update(p).eq('id', edition.id).select().single() : table.insert(p))
     setMessage(error ? 'Enregistrement refusé. Vérifiez les champs et reconnectez-vous.' : 'Produit enregistré.')
-    if (error) return
+    setEnvoi(false)
+    if (error) return void supprimerPhotos(nouvelles)
+    await supprimerPhotos(retirees)
     setEdition(null)
+    setRetirees([])
     form.reset()
     await recharger()
   }
@@ -42,7 +58,8 @@ function Gestion() {
     if (!window.confirm(`Supprimer « ${p.nom} » ?`)) return
     const { error } = await supabase.from('produits').delete().eq('id', p.id)
     setMessage(error ? 'Suppression impossible : ce produit figure peut-être dans une commande.' : 'Produit supprimé.')
-    if (edition?.id === p.id) setEdition(null)
+    if (!error) await supprimerPhotos(p.photos ?? [])
+    if (edition?.id === p.id) editer(null)
     await recharger()
   }
 
@@ -76,14 +93,28 @@ function Gestion() {
           {categories.map(c => <option key={c.slug} value={c.slug}>{c.nom}</option>)}
         </select>
         <label className="flex items-center gap-2"><input name="rupture" type="checkbox" defaultChecked={edition?.rupture} />En rupture de stock</label>
-        <button className="rounded-lg bg-indigo px-4 py-2 font-semibold text-white">{edition ? 'Enregistrer' : 'Ajouter'}</button>
-        {edition && <button type="button" className="underline" onClick={() => setEdition(null)}>Annuler</button>}
+        <textarea name="description" maxLength={2000} rows={4} aria-label="Description" placeholder="Description (taille, couleur, contenu de la boîte…)" defaultValue={edition?.description} className={`${champ} md:col-span-3`} />
+        {gardees.length > 0 && (
+          <ul className="flex flex-wrap gap-2 md:col-span-3">
+            {gardees.map(c => (
+              <li key={c} className="text-center text-sm">
+                <img src={urlPhoto(c)} alt="" className="h-20 w-20 rounded-lg bg-white object-cover" />
+                <button type="button" className="text-red-700 underline" onClick={() => setRetirees(r => [...r, c])}>Retirer</button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <label className="text-sm md:col-span-3">Photos (4 maximum, la première s’affiche dans la boutique)
+          <input name="photos" type="file" multiple accept="image/jpeg,image/png,image/webp" className={`${champ} block w-full`} />
+        </label>
+        <button disabled={envoi} className="rounded-lg bg-indigo px-4 py-2 font-semibold text-white disabled:opacity-50">{envoi ? 'Enregistrement…' : edition ? 'Enregistrer' : 'Ajouter'}</button>
+        {edition && <button type="button" className="underline" onClick={() => editer(null)}>Annuler</button>}
       </form>
       <ul className="divide-y divide-ink/10 rounded-lg bg-white">
         {liste.map(p => (
           <li key={p.id} className="flex items-center gap-3 p-3">
             <span className="flex-1">{p.nom}<span className="block text-sm">{fcfa(p.prix)}{p.prixGnf ? `, ${p.prixGnf.toLocaleString('fr-FR')} GNF` : ', pas de prix GNF'}{p.rupture && ' (rupture)'}</span></span>
-            <button className="underline" onClick={() => setEdition(p)}>Modifier</button>
+            <button className="underline" onClick={() => editer(p)}>Modifier</button>
             <button className="text-red-700 underline" onClick={() => supprimer(p)}>Supprimer</button>
           </li>
         ))}

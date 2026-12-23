@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom'
 import { categories, type Produit } from './data'
+import { urlPhoto } from './photos'
 import { changerQuantite, usePanier } from './panierStore'
 import { argent, PAYS, usePays } from './pays'
 export default function Grille({ liste }: { liste: Produit[] }) {
@@ -8,11 +10,15 @@ export default function Grille({ liste }: { liste: Produit[] }) {
     <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
       {liste.map(p => (
         <li key={p.id} className="overflow-hidden rounded-lg bg-white">
-          <div aria-hidden className="grid aspect-square place-items-center bg-indigo/5 text-5xl">
-            {categories.find(c => c.slug === p.categorie)?.icone}
-          </div>
-          <div className="p-3">
-            <h3 className="leading-snug">{p.nom}</h3>
+          <Link to={`/produit/${p.id}`} className="block">
+            <div aria-hidden className="grid aspect-square place-items-center bg-indigo/5 text-5xl">
+              {p.photos?.length
+                ? <img src={urlPhoto(p.photos[0])} alt="" loading="lazy" className="h-full w-full object-cover" />
+                : categories.find(c => c.slug === p.categorie)?.icone}
+            </div>
+            <h3 className="px-3 pt-3 leading-snug underline-offset-2 hover:underline">{p.nom}</h3>
+          </Link>
+          <div className="px-3 pb-3">
             <p className="mt-1 font-semibold text-indigo">{argent(p.prix, devise)}</p>
             {p.ancienPrix && <p className="text-sm text-ink/60 line-through">{argent(p.ancienPrix, devise)}</p>}
             {p.rupture && <p className="text-sm font-semibold text-red-700">Rupture de stock</p>}
