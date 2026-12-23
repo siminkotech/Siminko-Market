@@ -72,6 +72,8 @@ function Gestion() {
       echec = (await supabase.from('sources').upsert({
         produit_id: data.id, fournisseur: detecter(lien), lien, contact: String(f.get('contact')).trim(),
         achat_usd: Number(f.get('achat_usd')), taux: Number(f.get('taux')), frais_gnf: Number(f.get('frais_gnf')),
+        // Champ absent tant que fournisseurs.sql n’est pas exécuté.
+        ...(f.has('fournisseur_id') ? { fournisseur_id: Number(f.get('fournisseur_id')) || null } : {}),
       })).error
     } else if (sources?.[data.id]) {
       echec = (await supabase.from('sources').delete().eq('produit_id', data.id)).error

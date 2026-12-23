@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
 
-export type Source = { produit_id: number; fournisseur: 'aliexpress' | 'alibaba' | 'autre'; lien: string; contact: string; achat_usd: number; taux: number; frais_gnf: number }
+export type Source = { produit_id: number; fournisseur: 'aliexpress' | 'alibaba' | 'autre'; lien: string; contact: string; achat_usd: number; taux: number; frais_gnf: number; fournisseur_id?: number | null }
 export const FOURNISSEURS = { aliexpress: 'AliExpress', alibaba: 'Alibaba', autre: 'Autre' }
 
 export const cout = (s: { achat_usd: number; taux: number; frais_gnf: number }) => Math.round(s.achat_usd * s.taux) + s.frais_gnf

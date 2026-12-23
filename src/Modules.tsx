@@ -1,4 +1,5 @@
 import Grille from './Liste'
+import Annuaire from './Annuaire'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import Statuts from './Statuts'
 import EditeurCategories from './Categories'
@@ -52,5 +53,5 @@ export default function Modules({ vue, produits, sources, recharger }: { vue: Vu
     <form key={`${p.id}-${p.ancienPrix}`} className="flex gap-2" onSubmit={e => { e.preventDefault(); const v = Number(new FormData(e.currentTarget).get('v')); if (v && v <= p.prix) return setMessage('L’ancien prix doit dépasser le prix actuel.'); void enregistrer('produits', p.id, { ancien_prix: v || null }) }}><input name="v" type="number" min="1" aria-label={`Ancien prix de ${p.nom}`} defaultValue={p.ancienPrix} /><button className={bouton}>Enregistrer</button></form>])} />
   else contenu = <p>Compte connecté : <b>{email}</b> (administrateur). L’ajout d’autres utilisateurs n’est pas encore disponible.</p>
 
-  return <section className="rounded-xl border border-[#E8E7F3] bg-white p-4"><h2 className="mb-3 text-xl font-bold">{TITRES[vue]}</h2><p role="status" className="mb-2 font-semibold text-[#6C2BD9]">{message}</p>{contenu}</section>
+  return <section className="rounded-xl border border-[#E8E7F3] bg-white p-4"><h2 className="mb-3 text-xl font-bold">{TITRES[vue]}</h2><p role="status" className="mb-2 font-semibold text-[#6C2BD9]">{message}</p>{vue === 'fournisseurs' && <Annuaire />}{contenu}</section>
 }

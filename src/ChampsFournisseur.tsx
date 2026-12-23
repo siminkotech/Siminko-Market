@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useFournisseurs } from './Annuaire'
 import { cout, detecter, FOURNISSEURS, type Source } from './sources'
 
 const champ = 'block w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-base'
@@ -7,6 +8,7 @@ export default function ChampsFournisseur({ source, taux, prixGnf }: { source?: 
   const [lien, setLien] = useState(source?.lien ?? '')
   const [v, setV] = useState({ achat_usd: source?.achat_usd ?? 0, taux: source?.taux ?? taux, frais_gnf: source?.frais_gnf ?? 0 })
   const total = cout(v)
+  const { liste } = useFournisseurs()
   const marge = prixGnf - total
   const nombre = (cle: keyof typeof v, nom: string, pas: string) => (
     <label className="text-sm">{nom}
@@ -20,6 +22,14 @@ export default function ChampsFournisseur({ source, taux, prixGnf }: { source?: 
         <input name="lien" type="url" pattern="https://.*" maxLength={2000} placeholder="https://" className={champ} value={lien} onChange={e => setLien(e.target.value.trim())} />
       </label>
       {lien && <p className="text-sm md:col-span-3">Fournisseur reconnu : <strong>{FOURNISSEURS[detecter(lien)]}</strong></p>}
+      {liste && (
+        <label className="text-sm md:col-span-3">Fiche fournisseur
+          <select key={liste.length} name="fournisseur_id" defaultValue={source?.fournisseur_id ?? ''} className={champ}>
+            <option value="">Aucune</option>
+            {liste.map(x => <option key={x.id} value={x.id}>{x.nom}{x.pays && `, ${x.pays}`}</option>)}
+          </select>
+        </label>
+      )}
       <label className="text-sm md:col-span-3">Vendeur ou contact
         <input name="contact" maxLength={200} defaultValue={source?.contact} className={champ} />
       </label>
