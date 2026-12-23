@@ -7,8 +7,8 @@ export default function Layout() {
         <div className="mx-auto max-w-5xl px-4">
           <Link to="/" className="block py-3 font-display text-2xl font-extrabold">Siminko Market</Link>
           <nav aria-label="Catégories" className="flex gap-5 overflow-x-auto whitespace-nowrap">
-            {[{ slug: '', nom: 'Accueil' }, ...categories].map(c => (
-              <NavLink key={c.slug} to={c.slug ? `/categorie/${c.slug}` : '/'} end
+            {[{ slug: '', nom: 'Accueil' }, { slug: 'catalogue', nom: 'Catalogue' }, ...categories].map(c => (
+              <NavLink key={c.slug} to={c.slug === 'catalogue' ? '/catalogue' : c.slug ? `/categorie/${c.slug}` : '/'} end
                 className={({ isActive }) => `border-b-4 py-2 ${isActive ? 'border-sun font-semibold' : 'border-transparent'}`}>
                 {c.nom}
               </NavLink>

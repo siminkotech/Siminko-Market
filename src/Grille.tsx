@@ -11,6 +11,7 @@ export default function Grille({ liste }: { liste: Produit[] }) {
             <h3 className="leading-snug">{p.nom}</h3>
             <p className="mt-1 font-semibold text-indigo">{fcfa(p.prix)}</p>
             {p.ancienPrix && <p className="text-sm text-ink/60 line-through">{fcfa(p.ancienPrix)}</p>}
+            {p.rupture && <p className="text-sm font-semibold text-red-700">Rupture de stock</p>}
           </div>
         </li>
       ))}

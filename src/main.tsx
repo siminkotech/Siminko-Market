@@ -2,13 +2,17 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './Layout'
 import { Accueil, Categorie } from './pages'
+import Catalogue from './Catalogue'
+import Admin from './Admin'
 import './index.css'
 
 createRoot(document.getElementById('root')!).render(
   <BrowserRouter>
     <Routes>
+      <Route path="/admin" element={<Admin />} />
       <Route element={<Layout />}>
         <Route path="/" element={<Accueil />} />
+        <Route path="/catalogue" element={<Catalogue />} />
         <Route path="/categorie/:slug" element={<Categorie />} />
         <Route path="*" element={<Categorie />} />
       </Route>
