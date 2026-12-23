@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from 'react'
-import { useReglages } from './reglagesStore'
 import { useProduits } from './supabase'
 
 export const PAYS = {
@@ -21,12 +20,8 @@ export function choisirPays(p: CodePays) {
   abonnes.forEach(f => f())
 }
 const useChoix = () => useSyncExternalStore(f => { abonnes.add(f); return () => { abonnes.delete(f) } }, () => actuel)
-// Un pays sans numéro reste fermé ; la Guinée est le pays par défaut.
-export function usePays(): CodePays {
-  const choix = useChoix()
-  const reglages = useReglages()
-  return reglages[choix] ? choix : 'gn'
-}
+// Le client choisit librement sa devise. Le paiement reste fermé sans numéro.
+export const usePays = useChoix
 export const argent = (n: number, devise: string) => `${n.toLocaleString('fr-FR')} ${devise}`
 
 // En Guinée, seuls les produits ayant un prix en GNF sont vendus.

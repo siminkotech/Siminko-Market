@@ -9,12 +9,12 @@ export function Accueil() {
   return (
     <>
       <section className="rounded-2xl bg-sun p-6 md:p-10">
-        <h1 className="max-w-xl text-4xl font-extrabold leading-tight md:text-5xl">Commandez au téléphone, payez en Mobile Money</h1>
-        <p className="mt-3">Paiement par Mobile Money.</p>
+        <h1 className="max-w-xl text-4xl font-extrabold leading-tight md:text-5xl">Des articles AliExpress et Alibaba, à payer en Mobile Money</h1>
+        <p className="mt-3">Choisissez, payez depuis votre téléphone, nous commandons pour vous.</p>
         <a href="#populaires" className="mt-5 inline-block rounded-lg bg-indigo px-6 py-3 font-semibold text-white">Voir les produits</a>
       </section>
       <Titre>Catégories</Titre>
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-3 gap-2 md:grid-cols-5">
         {categories.map(c => (
           <Link key={c.slug} to={`/categorie/${c.slug}`} className="rounded-lg bg-white py-3 text-center text-sm">
             <span aria-hidden className="block text-3xl">{c.icone}</span>{c.nom}

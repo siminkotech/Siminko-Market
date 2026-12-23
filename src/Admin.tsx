@@ -7,6 +7,10 @@ import { supabase, useProduits } from './supabase'
 import Commandes from './Commandes'
 import { envoyerPhotos, supprimerPhotos, urlPhoto } from './photos'
 
+import ChampsFournisseur from './ChampsFournisseur'
+import { cout, detecter, FOURNISSEURS, useSources } from './sources'
+import { enFcfa, lireTaux } from './devise'
+import { useReglages } from './reglagesStore'
 import ReglagesPaiement from './Reglages'
 
 const champ = 'rounded-lg border border-ink/20 bg-white px-3 py-2'
@@ -17,13 +21,17 @@ function Gestion() {
   const [edition, setEdition] = useState<Produit | null>(null)
   const [retirees, setRetirees] = useState<string[]>([])
   const [envoi, setEnvoi] = useState(false)
+  const { sources, erreur: erreurSources, recharger: rechargerSources } = useSources()
+  const taux = lireTaux(useReglages().taux)
+  const [numero, setNumero] = useState(0)
+  const [prixGnf, setPrixGnf] = useState(0)
+  const dernierTaux = Object.values(sources ?? {}).filter(s => s.taux).at(-1)?.taux ?? 0
   const gardees = (edition?.photos ?? []).filter(c => !retirees.includes(c))
-  const editer = (p: Produit | null) => { setEdition(p); setRetirees([]); setMessage('') }
+  const editer = (p: Produit | null) => { setEdition(p); setRetirees([]); setMessage(''); setPrixGnf(p?.prixGnf ?? 0); setNumero(n => n + 1); if (p) window.scrollTo(0, 0) }
 
   async function enregistrer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const form = e.currentTarget
-    const f = new FormData(form)
+    const f = new FormData(e.currentTarget)
     const nom = String(f.get('nom')).trim()
     if (!nom) return
     const fichiers = (f.getAll('photos') as File[]).filter(x => x.size)
@@ -36,22 +44,37 @@ function Gestion() {
       nom,
       description: String(f.get('description')).trim(),
       photos: [...gardees, ...nouvelles],
+      delai: String(f.get('delai')).trim(),
       categorie: String(f.get('categorie')),
-      prix: Number(f.get('prix')),
+      prix: taux ? enFcfa(Number(f.get('prixGnf')), taux) : Number(f.get('prix')),
       rupture: f.get('rupture') === 'on',
       prix_gnf: Number(f.get('prixGnf')) || null,
-      ancien_prix: edition?.ancienPrix && edition.ancienPrix > Number(f.get('prix')) ? edition.ancienPrix : null,
+      ancien_prix: edition?.ancienPrix && edition.ancienPrix > Number(f.get('prix') ?? 0) ? edition.ancienPrix : null,
     }
     const table = supabase.from('produits')
-    const { error } = await (edition ? table.update(p).eq('id', edition.id).select().single() : table.insert(p))
+    const { data, error } = await (edition ? table.update(p).eq('id', edition.id).select().single() : table.insert(p).select().single())
     setMessage(error ? 'Enregistrement refusé. Vérifiez les champs et reconnectez-vous.' : 'Produit enregistré.')
     setEnvoi(false)
     if (error) return void supprimerPhotos(nouvelles)
     await supprimerPhotos(retirees)
-    setEdition(null)
-    setRetirees([])
-    form.reset()
-    await recharger()
+    const lien = String(f.get('lien') ?? '')
+    let echec = null
+    if (sources && lien) {
+      echec = (await supabase.from('sources').upsert({
+        produit_id: data.id, fournisseur: detecter(lien), lien, contact: String(f.get('contact')).trim(),
+        achat_usd: Number(f.get('achat_usd')), taux: Number(f.get('taux')), frais_gnf: Number(f.get('frais_gnf')),
+      })).error
+    } else if (sources?.[data.id]) {
+      echec = (await supabase.from('sources').delete().eq('produit_id', data.id)).error
+    }
+    await Promise.all([recharger(), rechargerSources()])
+    if (echec) {
+      // On reste sur ce produit, pour ne pas le créer une seconde fois.
+      editer({ ...data, prixGnf: data.prix_gnf ?? undefined, ancienPrix: data.ancien_prix ?? undefined })
+      return setMessage('Produit enregistré, mais pas le fournisseur. Vérifiez le lien et enregistrez à nouveau.')
+    }
+    editer(null)
+    setMessage('Produit enregistré.')
   }
 
   async function supprimer(p: Produit) {
@@ -76,6 +99,7 @@ function Gestion() {
         <Link to="/" className="underline">Voir la boutique</Link>
       </header>
       <p role="status">{etat || message}</p>
+      {erreurSources && <p role="alert" className="text-red-700">{erreurSources}</p>}
       <button className="underline" onClick={() => supabase.auth.signOut()}>Se déconnecter</button>
       <dl className="grid grid-cols-3 gap-2">
         {stats.map(([nom, v]) => (
@@ -84,16 +108,20 @@ function Gestion() {
           </div>
         ))}
       </dl>
-      <form key={edition?.id ?? 'nouveau'} onSubmit={enregistrer} className="grid gap-2 md:grid-cols-3">
+      <form key={`${numero}-${sources ? 1 : 0}`} onSubmit={enregistrer} className="grid gap-2 md:grid-cols-3">
         <h2 className="text-xl font-extrabold md:col-span-3">{edition ? 'Modifier le produit' : 'Ajouter un produit'}</h2>
         <input name="nom" required aria-label="Nom" placeholder="Nom" defaultValue={edition?.nom} className={champ} />
-        <input name="prix" type="number" min="1" step="1" required aria-label="Prix en FCFA" placeholder="Prix en FCFA" defaultValue={edition?.prix} className={champ} />
-        <input name="prixGnf" type="number" min="1" step="1" aria-label="Prix en GNF (Guinée)" placeholder="Prix en GNF (Guinée)" defaultValue={edition?.prixGnf} className={champ} />
+        <input name="prixGnf" type="number" min="1" step="1" required aria-label="Prix de vente en GNF" placeholder="Prix de vente en GNF" defaultValue={edition?.prixGnf} onChange={e => setPrixGnf(Number(e.target.value))} className={champ} />
+        {taux
+          ? <p className={champ} aria-live="polite">{prixGnf ? `Soit ${fcfa(enFcfa(prixGnf, taux))}` : 'Prix en FCFA : calculé automatiquement'}</p>
+          : <input name="prix" type="number" min="1" step="1" required aria-label="Prix en FCFA" placeholder="Prix en FCFA (ou réglez le taux plus bas)" defaultValue={edition?.prix} className={champ} />}
         <select name="categorie" aria-label="Catégorie" defaultValue={edition?.categorie} className={champ}>
           {categories.map(c => <option key={c.slug} value={c.slug}>{c.nom}</option>)}
         </select>
         <label className="flex items-center gap-2"><input name="rupture" type="checkbox" defaultChecked={edition?.rupture} />En rupture de stock</label>
         <textarea name="description" maxLength={2000} rows={4} aria-label="Description" placeholder="Description (taille, couleur, contenu de la boîte…)" defaultValue={edition?.description} className={`${champ} md:col-span-3`} />
+        <input name="delai" maxLength={60} aria-label="Délai de livraison" placeholder="Délai de livraison (ex. : 15 à 25 jours)" defaultValue={edition?.delai} className={`${champ} md:col-span-3`} />
+        <ChampsFournisseur source={edition ? sources?.[edition.id] : undefined} taux={dernierTaux} prixGnf={prixGnf} />
         {gardees.length > 0 && (
           <ul className="flex flex-wrap gap-2 md:col-span-3">
             {gardees.map(c => (
@@ -113,13 +141,18 @@ function Gestion() {
       <ul className="divide-y divide-ink/10 rounded-lg bg-white">
         {liste.map(p => (
           <li key={p.id} className="flex items-center gap-3 p-3">
-            <span className="flex-1">{p.nom}<span className="block text-sm">{fcfa(p.prix)}{p.prixGnf ? `, ${p.prixGnf.toLocaleString('fr-FR')} GNF` : ', pas de prix GNF'}{p.rupture && ' (rupture)'}</span></span>
+            <span className="flex-1">{p.nom}<span className="block text-sm">{fcfa(p.prix)}{p.prixGnf ? `, ${p.prixGnf.toLocaleString('fr-FR')} GNF` : ', pas de prix GNF'}{p.rupture && ' (rupture)'}</span>
+              {sources?.[p.id] && <span className="block text-sm">
+                <a href={sources[p.id].lien} target="_blank" rel="noreferrer" className="underline">{FOURNISSEURS[sources[p.id].fournisseur]}</a>
+                {p.prixGnf && cout(sources[p.id]) > 0 ? `, marge ${(p.prixGnf - cout(sources[p.id])).toLocaleString('fr-FR')} GNF` : ''}
+              </span>}
+            </span>
             <button className="underline" onClick={() => editer(p)}>Modifier</button>
             <button className="text-red-700 underline" onClick={() => supprimer(p)}>Supprimer</button>
           </li>
         ))}
       </ul>
-      <ReglagesPaiement />
+      <ReglagesPaiement apres={() => void recharger()} />
       <Commandes />
     </main>
   )

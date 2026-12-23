@@ -1,16 +1,23 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { categories } from './data'
+import Grille from './Grille'
 import { changerQuantite, usePanier } from './panierStore'
 import { argent, PAYS, useBoutique, usePays } from './pays'
 import { urlPhoto } from './photos'
 
 export default function Fiche() {
   const { id } = useParams()
+  return <Contenu key={id} id={id} />
+}
+
+function Contenu({ id }: { id?: string }) {
   const { produits, etat } = useBoutique()
   const { devise, moyen } = PAYS[usePays()]
   const panier = usePanier()
   const [choix, setChoix] = useState(0)
+  const [nombre, setNombre] = useState(1)
+  useEffect(() => { window.scrollTo(0, 0) }, [])
   const p = produits.find(x => String(x.id) === id)
 
   if (etat) return <p role="status">{etat}</p>
@@ -18,8 +25,10 @@ export default function Fiche() {
   const categorie = categories.find(c => c.slug === p.categorie)
   const photos = p.photos ?? []
   const quantite = panier[p.id] ?? 0
+  const similaires = produits.filter(x => x.categorie === p.categorie && x.id !== p.id && !x.rupture).slice(0, 4)
 
   return (
+    <>
     <article className="grid gap-6 md:grid-cols-2">
       <div>
         <div className="grid aspect-square place-items-center overflow-hidden rounded-2xl bg-white text-8xl">
@@ -45,11 +54,26 @@ export default function Fiche() {
         {p.ancienPrix && <p className="text-ink/60 line-through">{argent(p.ancienPrix, devise)}</p>}
         {p.rupture
           ? <p className="font-semibold text-red-700">Rupture de stock</p>
-          : <button className="w-full rounded-lg bg-indigo py-3 font-semibold text-white" onClick={() => changerQuantite(p.id, quantite + 1)}>Ajouter au panier</button>}
+          : <div className="flex gap-2">
+              <div className="flex items-center rounded-lg border border-ink/20 bg-white">
+                <button aria-label="Diminuer la quantité" className="px-4 py-3 text-xl" onClick={() => setNombre(Math.max(1, nombre - 1))}>−</button>
+                <span aria-live="polite" className="w-8 text-center">{nombre}</span>
+                <button aria-label="Augmenter la quantité" className="px-4 py-3 text-xl" onClick={() => setNombre(Math.min(20, nombre + 1))}>+</button>
+              </div>
+              <button className="flex-1 rounded-lg bg-indigo py-3 font-semibold text-white" onClick={() => { changerQuantite(p.id, quantite + nombre); setNombre(1) }}>Ajouter au panier</button>
+            </div>}
         {quantite > 0 && <Link to="/panier" className="block rounded-lg bg-sun py-3 text-center font-semibold">Voir le panier ({quantite} de cet article)</Link>}
+        {p.delai && <p>Livraison estimée : <strong>{p.delai}</strong></p>}
         <p className="text-sm">Paiement par {moyen}.</p>
         {p.description && <p className="whitespace-pre-line pt-2">{p.description}</p>}
       </div>
     </article>
+    {similaires.length > 0 && (
+      <section>
+        <h2 className="mb-3 mt-10 text-2xl font-extrabold">Produits similaires</h2>
+        <Grille liste={similaires} />
+      </section>
+    )}
+    </>
   )
 }

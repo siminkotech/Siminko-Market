@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
 import { argent } from './pays'
+import { FOURNISSEURS, useSources } from './sources'
 import { supabase } from './supabase'
 
-type Commande = { id: number; nom: string; telephone: string; adresse: string; total: number; statut: string; paiement: string; paiement_mode: string; devise: string; preuve: string | null; pays: string | null; creee_le: string; lignes: { quantite: number; produits: { nom: string } | null }[] }
+type Commande = { id: number; nom: string; telephone: string; adresse: string; total: number; statut: string; paiement: string; paiement_mode: string; devise: string; preuve: string | null; pays: string | null; creee_le: string; lignes: { quantite: number; produit_id: number; produits: { nom: string } | null }[] }
 
 export default function Commandes() {
   const [liste, setListe] = useState<Commande[]>([])
+  const { sources } = useSources()
   const [erreur, setErreur] = useState('')
   const [images, setImages] = useState<Record<string, string>>({})
   const charger = useCallback(async () => {
-    const { data, error } = await supabase.from('commandes').select('*, lignes(quantite, produits(nom))').order('id', { ascending: false }).limit(50)
+    const { data, error } = await supabase.from('commandes').select('*, lignes(quantite, produit_id, produits(nom))').order('id', { ascending: false }).limit(50)
     setErreur(error ? 'Impossible de charger les commandes.' : '')
     if (!data) return
     setListe(data as Commande[])
@@ -39,7 +41,13 @@ export default function Commandes() {
         <article key={c.id} className="rounded-lg bg-white p-3 text-sm">
           <p className="font-semibold">N° {c.id}, {c.nom}, {argent(c.total, c.devise)} ({c.paiement_mode}, {c.pays})</p>
           <p>{c.telephone}, {c.adresse}</p>
-          <p>{c.lignes.map(l => `${l.quantite} × ${l.produits?.nom}`).join(', ')}</p>
+          <ul>
+            {c.lignes.map(l => (
+              <li key={l.produit_id}>{l.quantite} × {l.produits?.nom}
+                {sources?.[l.produit_id] && <> <a href={sources[l.produit_id].lien} target="_blank" rel="noreferrer" className="font-semibold underline">Acheter sur {FOURNISSEURS[sources[l.produit_id].fournisseur]}</a></>}
+              </li>
+            ))}
+          </ul>
           <div className="mt-2 flex gap-3 rounded-lg border border-ink/10 p-2">
             {c.preuve && images[c.preuve] && (
               <a href={images[c.preuve]} target="_blank" rel="noreferrer" className="shrink-0">

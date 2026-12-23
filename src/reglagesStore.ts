@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import { supabase } from './supabase'
 
-export type Reglages = Record<'sn' | 'ci' | 'gn' | 'whatsapp', string>
-let valeurs: Reglages = { sn: '', ci: '', gn: '', whatsapp: '' }
+export type Reglages = Record<'sn' | 'ci' | 'gn' | 'whatsapp' | 'taux', string>
+let valeurs: Reglages = { sn: '', ci: '', gn: '', whatsapp: '', taux: '' }
 const abonnes = new Set<() => void>()
 
 export async function chargerReglages() {
