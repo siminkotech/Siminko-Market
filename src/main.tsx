@@ -7,6 +7,7 @@ import Admin from './Admin'
 import Panier from './Panier'
 import Paiement from './Paiement'
 import Fiche from './Fiche'
+import Suivi from './Suivi'
 import './index.css'
 
 createRoot(document.getElementById('root')!).render(
@@ -15,6 +16,7 @@ createRoot(document.getElementById('root')!).render(
       <Route path="/admin" element={<Admin />} />
       <Route element={<Layout />}>
         <Route path="/" element={<Accueil />} />
+        <Route path="/suivi" element={<Suivi />} />
         <Route path="/panier" element={<Panier />} />
         <Route path="/paiement" element={<Paiement />} />
         <Route path="/produit/:id" element={<Fiche />} />

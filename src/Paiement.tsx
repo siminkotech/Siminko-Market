@@ -5,6 +5,7 @@ import { useReglages } from './reglagesStore'
 import { usePanier, viderPanier } from './panierStore'
 import { enregistrerPaiement, usePaiement } from './paiementStore'
 import { supabase } from './supabase'
+import { garderDerniere } from './derniereCommande'
 import { lignesPanier, options } from './variantes'
 
 const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
@@ -71,6 +72,7 @@ export default function Paiement() {
         ? 'Le site n’a pas pu enregistrer la commande. Ne refaites pas de dépôt : envoyez-la sur WhatsApp avec votre capture.'
         : 'Votre capture est reçue. Nous vérifions le dépôt avant de préparer la livraison.'}</p>
       <a className={bouton} href={paiement.lien} target="_blank" rel="noreferrer">Envoyer sur WhatsApp</a>
+      {!paiement.echec && <Link to="/suivi" className="block text-center font-semibold underline">Suivre ma commande</Link>}
       <p className="text-sm">Le message est déjà rédigé. Vous pouvez aussi joindre la capture dans la conversation WhatsApp.</p>
       <Link to="/" onClick={() => enregistrerPaiement(null)} className="block text-center underline">J’ai envoyé le message, retour à la boutique</Link>
     </div>
@@ -108,7 +110,7 @@ export default function Paiement() {
     ].join('\n')
     const tel = (reglages.whatsapp || numero).replace(/\D/g, '')
     enregistrerPaiement({ ...paiement, etape: 3, total, titre, echec: !!error, lien: `https://wa.me/${tel}?text=${encodeURIComponent(message)}` })
-    if (!error) viderPanier()
+    if (!error) { garderDerniere(Number(data), paiement.tel); viderPanier() }
   }
 
   function choisirCapture(fichier?: File) {

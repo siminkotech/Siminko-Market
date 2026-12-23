@@ -28,7 +28,7 @@ export function Accueil() {
       <Grille liste={produits.filter(p => p.ancienPrix)} />
       <Titre>Nos engagements</Titre>
       <ul className="list-disc space-y-1 pl-5">
-        <li>Prix en FCFA ou en GNF</li><li>Commande simple depuis votre mobile</li><li>Suivi de livraison (à venir)</li>
+        <li>Prix en FCFA ou en GNF</li><li>Commande simple depuis votre mobile</li><li><Link to="/suivi" className="underline">Suivi de votre commande</Link></li>
       </ul>
     </>
   )

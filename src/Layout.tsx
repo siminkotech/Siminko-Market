@@ -17,8 +17,8 @@ export default function Layout() {
             </select>
           </label>
           <nav aria-label="Catégories" className="flex gap-5 overflow-x-auto whitespace-nowrap">
-            {[{ slug: '', nom: 'Accueil' }, { slug: 'catalogue', nom: 'Catalogue' }, ...categories].map(c => (
-              <NavLink key={c.slug} to={c.slug === 'catalogue' ? '/catalogue' : c.slug ? `/categorie/${c.slug}` : '/'} end
+            {[{ slug: '', nom: 'Accueil' }, { slug: 'catalogue', nom: 'Catalogue' }, { slug: 'suivi', nom: 'Suivi' }, ...categories].map(c => (
+              <NavLink key={c.slug} to={c.slug === 'catalogue' || c.slug === 'suivi' ? `/${c.slug}` : c.slug ? `/categorie/${c.slug}` : '/'} end
                 className={({ isActive }) => `border-b-4 py-2 ${isActive ? 'border-sun font-semibold' : 'border-transparent'}`}>
                 {c.nom}
               </NavLink>
@@ -27,7 +27,10 @@ export default function Layout() {
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-6"><Outlet /></main>
-      <footer className="px-4 py-8 text-center text-sm">Siminko Market, version de démonstration</footer>
+      <footer className="space-y-2 px-4 py-8 text-center text-sm">
+        <Link to="/suivi" className="block font-semibold underline">Suivre ma commande</Link>
+        <p>Siminko Market, version de démonstration</p>
+      </footer>
     </>
   )
 }
