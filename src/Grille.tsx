@@ -3,6 +3,7 @@ import { categories, type Produit } from './data'
 import { urlPhoto } from './photos'
 import { changerQuantite, usePanier } from './panierStore'
 import { argent, PAYS, usePays } from './pays'
+import { aDesOptions } from './variantes'
 export default function Grille({ liste }: { liste: Produit[] }) {
   const panier = usePanier()
   const { devise } = PAYS[usePays()]
@@ -22,7 +23,9 @@ export default function Grille({ liste }: { liste: Produit[] }) {
             <p className="mt-1 font-semibold text-indigo">{argent(p.prix, devise)}</p>
             {p.ancienPrix && <p className="text-sm text-ink/60 line-through">{argent(p.ancienPrix, devise)}</p>}
             {p.rupture && <p className="text-sm font-semibold text-red-700">Rupture de stock</p>}
-            {!p.rupture && <button className="mt-2 w-full rounded-lg bg-indigo py-2 text-sm font-semibold text-white" onClick={() => changerQuantite(p.id, (panier[p.id] ?? 0) + 1)}>{panier[p.id] ? `Dans le panier : ${panier[p.id]}` : 'Ajouter au panier'}</button>}
+            {!p.rupture && (aDesOptions(p)
+              ? <Link to={`/produit/${p.id}`} className="mt-2 block w-full rounded-lg border border-indigo py-2 text-center text-sm font-semibold text-indigo">Choisir les options</Link>
+              : <button className="mt-2 w-full rounded-lg bg-indigo py-2 text-sm font-semibold text-white" onClick={() => changerQuantite(String(p.id), (panier[p.id] ?? 0) + 1)}>{panier[p.id] ? `Dans le panier : ${panier[p.id]}` : 'Ajouter au panier'}</button>)}
           </div>
         </li>
       ))}

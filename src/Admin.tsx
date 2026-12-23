@@ -10,6 +10,7 @@ import { envoyerPhotos, supprimerPhotos, urlPhoto } from './photos'
 import ChampsFournisseur from './ChampsFournisseur'
 import { cout, detecter, FOURNISSEURS, useSources } from './sources'
 import { enFcfa, lireTaux } from './devise'
+import { lireListe, options } from './variantes'
 import { useReglages } from './reglagesStore'
 import ReglagesPaiement from './Reglages'
 
@@ -36,6 +37,9 @@ function Gestion() {
     if (!nom) return
     const fichiers = (f.getAll('photos') as File[]).filter(x => x.size)
     if (gardees.length + fichiers.length > 4) return setMessage('4 photos maximum par produit.')
+    const tailles = lireListe(String(f.get('tailles')))
+    const couleurs = lireListe(String(f.get('couleurs')))
+    if (tailles.length > 10 || couleurs.length > 10) return setMessage('10 tailles et 10 couleurs maximum.')
     setEnvoi(true)
     let nouvelles: string[]
     try { nouvelles = await envoyerPhotos(fichiers) }
@@ -48,12 +52,14 @@ function Gestion() {
       categorie: String(f.get('categorie')),
       prix: taux ? enFcfa(Number(f.get('prixGnf')), taux) : Number(f.get('prix')),
       rupture: f.get('rupture') === 'on',
+      tailles,
+      couleurs,
       prix_gnf: Number(f.get('prixGnf')) || null,
       ancien_prix: edition?.ancienPrix && edition.ancienPrix > Number(f.get('prix') ?? 0) ? edition.ancienPrix : null,
     }
     const table = supabase.from('produits')
     const { data, error } = await (edition ? table.update(p).eq('id', edition.id).select().single() : table.insert(p).select().single())
-    setMessage(error ? 'Enregistrement refusé. Vérifiez les champs et reconnectez-vous.' : 'Produit enregistré.')
+    setMessage(error ? 'Enregistrement refusé. Vérifiez les champs, reconnectez-vous et vérifiez que variantes.sql a été exécuté.' : 'Produit enregistré.')
     setEnvoi(false)
     if (error) return void supprimerPhotos(nouvelles)
     await supprimerPhotos(retirees)
@@ -119,7 +125,13 @@ function Gestion() {
           {categories.map(c => <option key={c.slug} value={c.slug}>{c.nom}</option>)}
         </select>
         <label className="flex items-center gap-2"><input name="rupture" type="checkbox" defaultChecked={edition?.rupture} />En rupture de stock</label>
-        <textarea name="description" maxLength={2000} rows={4} aria-label="Description" placeholder="Description (taille, couleur, contenu de la boîte…)" defaultValue={edition?.description} className={`${champ} md:col-span-3`} />
+        <textarea name="description" maxLength={2000} rows={4} aria-label="Description" placeholder="Description (matière, contenu de la boîte…)" defaultValue={edition?.description} className={`${champ} md:col-span-3`} />
+        <label className="text-sm md:col-span-3">Tailles, séparées par des virgules (laisser vide s’il n’y en a pas)
+          <input name="tailles" placeholder="S, M, L, XL" defaultValue={edition?.tailles?.join(', ')} className={`${champ} block w-full text-base`} />
+        </label>
+        <label className="text-sm md:col-span-3">Couleurs, séparées par des virgules
+          <input name="couleurs" placeholder="Noir, Blanc, Bleu" defaultValue={edition?.couleurs?.join(', ')} className={`${champ} block w-full text-base`} />
+        </label>
         <input name="delai" maxLength={60} aria-label="Délai de livraison" placeholder="Délai de livraison (ex. : 15 à 25 jours)" defaultValue={edition?.delai} className={`${champ} md:col-span-3`} />
         <ChampsFournisseur source={edition ? sources?.[edition.id] : undefined} taux={dernierTaux} prixGnf={prixGnf} />
         {gardees.length > 0 && (
@@ -142,6 +154,7 @@ function Gestion() {
         {liste.map(p => (
           <li key={p.id} className="flex items-center gap-3 p-3">
             <span className="flex-1">{p.nom}<span className="block text-sm">{fcfa(p.prix)}{p.prixGnf ? `, ${p.prixGnf.toLocaleString('fr-FR')} GNF` : ', pas de prix GNF'}{p.rupture && ' (rupture)'}</span>
+              {(p.tailles?.length || p.couleurs?.length) ? <span className="block text-sm">{options(p.tailles?.join(' / ') ?? '', p.couleurs?.join(' / ') ?? '')}</span> : null}
               {sources?.[p.id] && <span className="block text-sm">
                 <a href={sources[p.id].lien} target="_blank" rel="noreferrer" className="underline">{FOURNISSEURS[sources[p.id].fournisseur]}</a>
                 {p.prixGnf && cout(sources[p.id]) > 0 ? `, marge ${(p.prixGnf - cout(sources[p.id])).toLocaleString('fr-FR')} GNF` : ''}

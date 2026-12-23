@@ -5,6 +5,7 @@ import { useReglages } from './reglagesStore'
 import { usePanier, viderPanier } from './panierStore'
 import { enregistrerPaiement, usePaiement } from './paiementStore'
 import { supabase } from './supabase'
+import { lignesPanier, options } from './variantes'
 
 const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
 const COULEURS: Record<string, string> = { 'Orange Money': 'bg-[#ff7900]', Wave: 'bg-[#1dc8ff]' }
@@ -80,9 +81,9 @@ export default function Paiement() {
   const numero = reglages[paiement.pays]
   if (etat || !numero) return <p role="status" className="text-center">{etat || 'Chargement du paiement…'} <Link to="/panier" className="underline">Retour au panier</Link></p>
 
-  const dispo = produits.filter(p => panier[p.id] && !p.rupture)
+  const dispo = lignesPanier(produits, panier).filter(l => !l.motif)
   if (pays !== paiement.pays || !dispo.length) return <Navigate to="/panier" replace />
-  const total = dispo.reduce((s, p) => s + p.prix * panier[p.id], 0)
+  const total = dispo.reduce((s, l) => s + l.p.prix * l.quantite, 0)
 
   async function valider(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -92,7 +93,7 @@ export default function Paiement() {
     const envoiImage = await supabase.storage.from('preuves').upload(chemin, capture)
     const { data, error } = envoiImage.error ? { data: null, error: envoiImage.error } : await supabase.rpc('commander_avec_preuve', {
       p_preuve: chemin,
-      p_articles: dispo.map(p => ({ produit_id: p.id, quantite: panier[p.id] })),
+      p_articles: dispo.map(l => ({ produit_id: l.p.id, quantite: l.quantite, taille: l.taille, couleur: l.couleur })),
       p_nom: paiement.nom, p_telephone: paiement.tel, p_adresse: paiement.adresse, p_pays: paiement.pays,
     })
     setEnvoi(false)
@@ -100,7 +101,7 @@ export default function Paiement() {
     const titre = error ? 'Commande non enregistrée sur le site' : `Commande n° ${data}`
     const message = [
       titre,
-      ...dispo.map(p => `${panier[p.id]} × ${p.nom}`),
+      ...dispo.map(l => `${l.quantite} × ${l.p.nom}${l.taille || l.couleur ? ` (${options(l.taille, l.couleur)})` : ''}`),
       `Total : ${argent(total, devise)}`,
       `Nom : ${paiement.nom}`, `Téléphone : ${paiement.tel}`, `Adresse : ${paiement.adresse}`,
       `Paiement : ${moyen}`,

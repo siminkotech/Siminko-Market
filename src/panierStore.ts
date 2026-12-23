@@ -9,12 +9,12 @@ export function usePanier() {
   const texte = useSyncExternalStore(abonner, () => brut)
   return JSON.parse(texte) as Record<string, number>
 }
-export function changerQuantite(id: number, quantite: number) {
+export function changerQuantite(cle: string, quantite: number) {
   const p = JSON.parse(brut) as Record<string, number>
-  if (quantite > 0) p[id] = Math.min(quantite, 20)
-  else delete p[id]
+  if (quantite > 0) p[cle] = Math.min(quantite, 20)
+  else delete p[cle]
   brut = JSON.stringify(p)
   try { localStorage.setItem(CLE, brut) } catch { /* stockage indisponible */ }
   abonnes.forEach(f => f())
 }
-export const viderPanier = () => Object.keys(JSON.parse(brut)).forEach(id => changerQuantite(Number(id), 0))
+export const viderPanier = () => Object.keys(JSON.parse(brut)).forEach(cle => changerQuantite(cle, 0))

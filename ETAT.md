@@ -11,7 +11,7 @@ Le propriétaire est intermédiaire. Il vérifie chez AliExpress ou Alibaba que 
 | Phase | Fait | Reste |
 |---|---|---|
 | 1. Architecture et design | Structure React, TypeScript, Tailwind, mobile d'abord | Rien de bloquant |
-| 2. Boutique | Accueil, catégories, catalogue (recherche, filtres, tri, disponibilité), fiche produit (photos, description, prix), panier | Variantes (taille, couleur), réductions modifiables depuis /admin. Produits similaires, quantité et délai de livraison : faits |
+| 2. Boutique | Accueil, catégories, catalogue (recherche, filtres, tri, disponibilité), fiche produit (photos, description, prix), panier | Réductions modifiables depuis /admin. Variantes (taille, couleur), produits similaires, quantité et délai de livraison : faits |
 | 3. Base et backend | Supabase (PostgreSQL, sécurité RLS, fonctions SQL), stockage des photos et preuves | API Worker (nécessaire pour le paiement automatique) |
 | 4. Authentification et espace client | Connexion administrateur avec rôle | Inscription, connexion et profil client, historique, suivi, notifications |
 | 5. Administration | Produits (ajout, modification, suppression, photos, prix, rupture), commandes, numéros de paiement | Chiffre d'affaires, clients, produits populaires, statistiques, quantités en stock, catégories modifiables |
@@ -25,8 +25,8 @@ Le propriétaire est intermédiaire. Il vérifie chez AliExpress ou Alibaba que 
 - Dossier réel sur le PC : C:\Users\user\Desktop\Travail\Siminko-Market (et non ...\mamadou\siminko-market).
 
 ## À vérifier
-- Exécution de supabase/articles.sql puis supabase/devise.sql et déploiement de cette version.
+- Exécution de supabase/articles.sql, puis devise.sql, puis variantes.sql, et déploiement de cette version.
 - Essai réel du paiement et des photos sur téléphone.
 
 ## Ordre proposé
-Variantes, suivi de commande par le client, statistiques admin, espace client, paiement automatique, optimisation finale.
+Suivi de commande par le client, statistiques admin, espace client, paiement automatique, optimisation finale.

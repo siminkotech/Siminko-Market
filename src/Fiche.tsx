@@ -5,6 +5,24 @@ import Grille from './Grille'
 import { changerQuantite, usePanier } from './panierStore'
 import { argent, PAYS, useBoutique, usePays } from './pays'
 import { urlPhoto } from './photos'
+import { cleLigne } from './variantes'
+
+function Choix({ nom, liste, valeur, choisir }: { nom: string; liste: string[]; valeur: string; choisir: (v: string) => void }) {
+  if (!liste.length) return null
+  return (
+    <fieldset>
+      <legend className="mb-1 font-semibold">{nom}</legend>
+      <div className="flex flex-wrap gap-2">
+        {liste.map(v => (
+          <label key={v} className="cursor-pointer rounded-lg border-2 border-ink/15 bg-white px-4 py-2 has-checked:border-indigo has-checked:bg-indigo has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-sun">
+            <input type="radio" name={nom} value={v} checked={valeur === v} onChange={() => choisir(v)} className="sr-only" />
+            {v}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
 
 export default function Fiche() {
   const { id } = useParams()
@@ -17,6 +35,9 @@ function Contenu({ id }: { id?: string }) {
   const panier = usePanier()
   const [choix, setChoix] = useState(0)
   const [nombre, setNombre] = useState(1)
+  const [tailleChoisie, setTaille] = useState('')
+  const [couleurChoisie, setCouleur] = useState('')
+  const [manque, setManque] = useState('')
   useEffect(() => { window.scrollTo(0, 0) }, [])
   const p = produits.find(x => String(x.id) === id)
 
@@ -24,7 +45,20 @@ function Contenu({ id }: { id?: string }) {
   if (!p) return <p>Ce produit n’est pas disponible. <Link to="/catalogue" className="underline">Voir le catalogue</Link></p>
   const categorie = categories.find(c => c.slug === p.categorie)
   const photos = p.photos ?? []
-  const quantite = panier[p.id] ?? 0
+  const tailles = p.tailles ?? []
+  const couleurs = p.couleurs ?? []
+  // Une option unique est choisie d'office.
+  const taille = tailles.length === 1 ? tailles[0] : tailleChoisie
+  const couleur = couleurs.length === 1 ? couleurs[0] : couleurChoisie
+  const cle = cleLigne(p.id, taille, couleur)
+  const quantite = Object.entries(panier).reduce((s, [k, n]) => (k.split('|')[0] === String(p.id) ? s + n : s), 0)
+  function ajouter() {
+    if (tailles.length && !taille) return setManque('Choisissez une taille.')
+    if (couleurs.length && !couleur) return setManque('Choisissez une couleur.')
+    setManque('')
+    changerQuantite(cle, (panier[cle] ?? 0) + nombre)
+    setNombre(1)
+  }
   const similaires = produits.filter(x => x.categorie === p.categorie && x.id !== p.id && !x.rupture).slice(0, 4)
 
   return (
@@ -52,6 +86,11 @@ function Contenu({ id }: { id?: string }) {
         <h1 className="text-3xl font-extrabold">{p.nom}</h1>
         <p className="font-display text-3xl font-extrabold text-indigo">{argent(p.prix, devise)}</p>
         {p.ancienPrix && <p className="text-ink/60 line-through">{argent(p.ancienPrix, devise)}</p>}
+        {!p.rupture && <>
+          <Choix nom="Taille" liste={tailles} valeur={taille} choisir={v => { setTaille(v); setManque('') }} />
+          <Choix nom="Couleur" liste={couleurs} valeur={couleur} choisir={v => { setCouleur(v); setManque('') }} />
+        </>}
+        {manque && <p role="alert" className="font-semibold text-red-700">{manque}</p>}
         {p.rupture
           ? <p className="font-semibold text-red-700">Rupture de stock</p>
           : <div className="flex gap-2">
@@ -60,7 +99,7 @@ function Contenu({ id }: { id?: string }) {
                 <span aria-live="polite" className="w-8 text-center">{nombre}</span>
                 <button aria-label="Augmenter la quantité" className="px-4 py-3 text-xl" onClick={() => setNombre(Math.min(20, nombre + 1))}>+</button>
               </div>
-              <button className="flex-1 rounded-lg bg-indigo py-3 font-semibold text-white" onClick={() => { changerQuantite(p.id, quantite + nombre); setNombre(1) }}>Ajouter au panier</button>
+              <button className="flex-1 rounded-lg bg-indigo py-3 font-semibold text-white" onClick={ajouter}>Ajouter au panier</button>
             </div>}
         {quantite > 0 && <Link to="/panier" className="block rounded-lg bg-sun py-3 text-center font-semibold">Voir le panier ({quantite} de cet article)</Link>}
         {p.delai && <p>Livraison estimée : <strong>{p.delai}</strong></p>}

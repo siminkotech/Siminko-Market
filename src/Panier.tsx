@@ -4,6 +4,7 @@ import { argent, PAYS, useBoutique, usePays } from './pays'
 import { useReglages } from './reglagesStore'
 import { changerQuantite, usePanier, viderPanier } from './panierStore'
 import { enregistrerPaiement, usePaiement } from './paiementStore'
+import { lignesPanier, options } from './variantes'
 
 const champ = 'w-full rounded-lg border border-ink/20 bg-white px-3 py-2'
 
@@ -15,9 +16,9 @@ export default function Panier() {
   const paiement = usePaiement()
   const aller = useNavigate()
   const panier = usePanier()
-  const lignes = produits.filter(p => panier[p.id])
-  const dispo = lignes.filter(p => !p.rupture)
-  const total = dispo.reduce((s, p) => s + p.prix * panier[p.id], 0)
+  const lignes = lignesPanier(produits, panier)
+  const dispo = lignes.filter(l => !l.motif)
+  const total = dispo.reduce((s, l) => s + l.p.prix * l.quantite, 0)
 
   function continuer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -40,13 +41,17 @@ export default function Panier() {
           {paiement.etape === 3 ? 'Envoyer ma dernière commande sur WhatsApp' : 'Reprendre mon paiement en cours'}
         </Link>
       )}
-      {lignes.map(p => (
-        <div key={p.id} className="flex items-center gap-3 rounded-lg bg-white p-3">
-          <span className="flex-1">{p.nom}<span className="block text-sm">{p.rupture ? 'En rupture, non commandé' : argent(p.prix * panier[p.id], infos.devise)}</span></span>
-          <button aria-label="Diminuer" className="px-3 text-xl" onClick={() => changerQuantite(p.id, panier[p.id] - 1)}>−</button>
-          <span>{panier[p.id]}</span>
-          <button aria-label="Augmenter" className="px-3 text-xl" onClick={() => changerQuantite(p.id, panier[p.id] + 1)}>+</button>
-          <button className="text-sm underline" onClick={() => changerQuantite(p.id, 0)}>Retirer</button>
+      {lignes.map(({ cle, p, quantite, taille, couleur, motif }) => (
+        <div key={cle} className="flex items-center gap-3 rounded-lg bg-white p-3">
+          <span className="min-w-0 flex-1">
+            <Link to={`/produit/${p.id}`}>{p.nom}</Link>
+            {(taille || couleur) && <span className="block text-sm font-semibold">{options(taille, couleur)}</span>}
+            <span className="block text-sm">{motif || argent(p.prix * quantite, infos.devise)}</span>
+          </span>
+          <button aria-label="Diminuer" className="px-3 text-xl" onClick={() => changerQuantite(cle, quantite - 1)}>−</button>
+          <span>{quantite}</span>
+          <button aria-label="Augmenter" className="px-3 text-xl" onClick={() => changerQuantite(cle, quantite + 1)}>+</button>
+          <button className="text-sm underline" onClick={() => changerQuantite(cle, 0)}>Retirer</button>
         </div>
       ))}
       {dispo.length > 0 && !(paiement?.etape === 3 && paiement.echec) && (
