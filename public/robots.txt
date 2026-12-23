@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin
+Disallow: /compte
+Disallow: /panier
+Disallow: /paiement
+Sitemap: https://siminko-market.santeviatunis216.workers.dev/sitemap.xml

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { categories } from './data'
 import Grille from './Grille'
+import Avis from './Avis'
 import { changerQuantite, usePanier } from './panierStore'
 import { argent, PAYS, useBoutique, usePays } from './pays'
 import { urlPhoto } from './photos'
@@ -107,6 +108,7 @@ function Contenu({ id }: { id?: string }) {
         {p.description && <p className="whitespace-pre-line pt-2">{p.description}</p>}
       </div>
     </article>
+    <Avis produit={p.id} />
     {similaires.length > 0 && (
       <section>
         <h2 className="mb-3 mt-10 text-2xl font-extrabold">Produits similaires</h2>

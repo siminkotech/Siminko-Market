@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @theme {
-  --color-indigo: #222b75; --color-ink: #171a2e; --color-mist: #f5f6fa; --color-sun: #f5b51b;
+  --color-indigo: #6C2BD9; --color-night: #0A102F; --color-ink: #0A102F; --color-mist: #F8F9FD; --color-sun: #FFC233;
   --font-sans: Figtree, system-ui, sans-serif; --font-display: "Bricolage Grotesque", system-ui, sans-serif;
 }
 body { @apply bg-mist text-ink font-sans; }

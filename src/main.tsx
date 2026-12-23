@@ -9,6 +9,8 @@ import Paiement from './Paiement'
 import Fiche from './Fiche'
 import Suivi from './Suivi'
 import './index.css'
+import Compte from './Compte'
+import { Contact, Page, Promotions } from './Infos'
 import { chargerCategories } from './Categories'
 
 // Attend les catégories, 3 secondes au plus.
@@ -23,7 +25,11 @@ void Promise.race([chargerCategories(), new Promise(ok => setTimeout(ok, 3000))]
         <Route path="/paiement" element={<Paiement />} />
         <Route path="/produit/:id" element={<Fiche />} />
         <Route path="/catalogue" element={<Catalogue />} />
-        <Route path="/categorie/:slug" element={<Categorie />} />
+        <Route path="/categorie/:slug" element={<Catalogue />} />
+        <Route path="/promotions" element={<Promotions />} />
+        <Route path="/compte" element={<Compte />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/info/:page" element={<Page />} />
         <Route path="*" element={<Categorie />} />
       </Route>
     </Routes>

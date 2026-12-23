@@ -1,4 +1,5 @@
-import type { FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { supabase } from './supabase'
 import { Link, useNavigate } from 'react-router-dom'
 import { argent, PAYS, useBoutique, usePays } from './pays'
 import { useReglages } from './reglagesStore'
@@ -16,6 +17,9 @@ export default function Panier() {
   const paiement = usePaiement()
   const aller = useNavigate()
   const panier = usePanier()
+  // Coordonnées du client connecté, pour ne pas les retaper.
+  const [profil, setProfil] = useState<Record<string, string>>({})
+  useEffect(() => { void supabase.auth.getSession().then(({ data }) => setProfil((data.session?.user.user_metadata ?? {}) as Record<string, string>)) }, [])
   const lignes = lignesPanier(produits, panier)
   const dispo = lignes.filter(l => !l.motif)
   const total = dispo.reduce((s, l) => s + l.p.prix * l.quantite, 0)
@@ -58,9 +62,9 @@ export default function Panier() {
         <form onSubmit={continuer} className="space-y-2">
           <p className="text-xl font-semibold">Total : {argent(total, infos.devise)}</p>
           <h2 className="text-xl font-extrabold">Livraison</h2>
-          <input name="nom" required minLength={2} maxLength={80} aria-label="Nom" placeholder="Nom" autoComplete="name" defaultValue={paiement?.nom} className={champ} />
-          <input name="tel" type="tel" required pattern="\+?[0-9 ]{8,20}" title="Chiffres et espaces, avec + au début si besoin" aria-label="Téléphone" placeholder="Téléphone" autoComplete="tel" defaultValue={paiement?.tel} className={champ} />
-          <textarea name="adresse" required minLength={5} maxLength={300} aria-label="Adresse de livraison" placeholder="Adresse de livraison" defaultValue={paiement?.adresse} className={champ} />
+          <input name="nom" required minLength={2} maxLength={80} aria-label="Nom" placeholder="Nom" autoComplete="name" key={`nom-${profil.nom ?? ''}`} defaultValue={paiement?.nom ?? profil.nom} className={champ} />
+          <input name="tel" type="tel" required pattern="\+?[0-9 ]{8,20}" title="Chiffres et espaces, avec + au début si besoin" aria-label="Téléphone" placeholder="Téléphone" autoComplete="tel" key={`tel-${profil.telephone ?? ''}`} defaultValue={paiement?.tel ?? profil.telephone} className={champ} />
+          <textarea name="adresse" required minLength={5} maxLength={300} aria-label="Adresse de livraison" placeholder="Adresse de livraison" key={`adresse-${profil.adresse ?? ''}`} defaultValue={paiement?.adresse ?? profil.adresse} className={champ} />
           {!infos.numero && reglages.gn && <p role="alert">Le paiement n’est pas encore ouvert pour ce pays ({infos.nom}). Vous pouvez voir les prix ; pour payer maintenant, choisissez la Guinée.</p>}
           <button disabled={!infos.numero} className="w-full rounded-lg bg-indigo px-4 py-3 font-semibold text-white disabled:opacity-50">Payer avec {infos.moyen}</button>
         </form>

@@ -8,9 +8,10 @@ export default function Grille({ liste }: { liste: Produit[] }) {
   const panier = usePanier()
   const { devise } = PAYS[usePays()]
   return (
-    <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-5">
       {liste.map(p => (
-        <li key={p.id} className="overflow-hidden rounded-lg bg-white">
+        <li key={p.id} className="relative flex flex-col justify-between overflow-hidden rounded-xl border border-indigo/15 bg-white shadow-sm">
+          {!!p.remise && <span className="absolute left-2 top-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">-{p.remise}%</span>}
           <Link to={`/produit/${p.id}`} className="block">
             <div aria-hidden className="grid aspect-square place-items-center bg-indigo/5 text-5xl">
               {p.photos?.length
@@ -20,7 +21,7 @@ export default function Grille({ liste }: { liste: Produit[] }) {
             <h3 className="px-3 pt-3 leading-snug underline-offset-2 hover:underline">{p.nom}</h3>
           </Link>
           <div className="px-3 pb-3">
-            <p className="mt-1 font-semibold text-indigo">{argent(p.prix, devise)}</p>
+            <p className="mt-1 text-lg font-extrabold">{argent(p.prix, devise)}</p>
             {p.ancienPrix && <p className="text-sm text-ink/60 line-through">{argent(p.ancienPrix, devise)}</p>}
             {p.rupture && <p className="text-sm font-semibold text-red-700">Rupture de stock</p>}
             {!p.rupture && (aDesOptions(p)

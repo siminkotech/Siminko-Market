@@ -28,7 +28,8 @@ export const argent = (n: number, devise: string) => `${n.toLocaleString('fr-FR'
 export function useBoutique() {
   const pays = usePays()
   const donnees = useProduits()
-  const produits = pays !== 'gn' ? donnees.produits :
-    donnees.produits.filter(p => p.prixGnf).map(p => ({ ...p, prix: p.prixGnf!, ancienPrix: undefined }))
+  const liste = donnees.produits.map(p => ({ ...p, remise: p.ancienPrix && p.ancienPrix > p.prix ? Math.round((1 - p.prix / p.ancienPrix) * 100) : 0 }))
+  const produits = pays !== 'gn' ? liste :
+    liste.filter(p => p.prixGnf).map(p => ({ ...p, prix: p.prixGnf!, ancienPrix: undefined }))
   return { ...donnees, produits }
 }

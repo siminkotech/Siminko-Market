@@ -60,7 +60,7 @@ export function Cadre({ vue, aller, produits, children }: { vue: Vue; aller: (v:
           const actif = v === vue && MENU.findIndex(m => m[2] === vue) === i
           return <button key={nom} disabled={!v} title={v ? nom : 'Bientôt disponible'} onClick={() => v && va(v)} className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-1.5 transition duration-200 disabled:opacity-40 ${actif ? 'bg-gradient-to-r from-[#6C2BD9] to-[#8150F5] font-semibold' : 'enabled:hover:translate-x-0.5 enabled:hover:bg-white/10'}`}><I size={18} />{nom}{nom === 'Commandes' && nouvelles > 0 && <span className="ml-auto rounded-full bg-[#6C2BD9] px-2 text-xs">{nouvelles}</span>}</button>
         })}
-        <a href="/" className="mt-auto flex items-center gap-3 rounded-xl border border-[#6C2BD9] px-3 py-1"><ShoppingBag size={22} color="#A78BFA" /><span>Voir la boutique →</span></a>
+        <a href="/" target="_blank" rel="noopener" className="mt-auto flex items-center gap-3 rounded-xl border border-[#6C2BD9] px-3 py-1"><ShoppingBag size={22} color="#A78BFA" /><span>Voir la boutique →</span></a>
         <p className="mt-1 flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-[#6C2BD9] font-bold">ST</span><span><b className="block">{NOM}</b>Administrateur</span></p>
         <button onClick={() => supabase.auth.signOut()} className="mt-1 flex shrink-0 justify-center gap-2 border-t border-white/10 pt-1"><LogOut size={18} />Se déconnecter</button>
       </aside>

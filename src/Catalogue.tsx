@@ -1,4 +1,5 @@
-import { useSearchParams } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { categories } from './data'
 import Grille from './Grille'
 import { useBoutique } from './pays'
@@ -10,7 +11,10 @@ export default function Catalogue() {
   const [params, setParams] = useSearchParams()
   const { produits, etat } = useBoutique()
   const q = params.get('q') ?? ''
-  const cat = params.get('cat') ?? ''
+  const { slug } = useParams()
+  const aller = useNavigate()
+  const cat = slug ?? params.get('cat') ?? ''
+  const [max, setMax] = useState(24)
   const tri = params.get('tri') ?? ''
   const dispo = params.get('dispo') === '1'
   const changer = (cle: string, valeur: string) =>
@@ -29,11 +33,17 @@ export default function Catalogue() {
 
   return (
     <>
-      <h1 className="mb-4 text-3xl font-extrabold">Catalogue</h1>
+      <h1 className="mb-4 text-3xl font-extrabold">{categories.find(c => c.slug === cat)?.nom ?? 'Boutique'}</h1>
+      <div className="md:grid md:grid-cols-[14rem_1fr] md:items-start md:gap-4">
+      <nav aria-label="Catégories" className="mb-3 flex gap-2 overflow-x-auto whitespace-nowrap rounded-xl bg-white p-2 md:block">
+        <Link to="/catalogue" className="block rounded-lg px-3 py-2 font-semibold">Toutes les catégories</Link>
+        {categories.map(c => <Link key={c.slug} to={`/categorie/${c.slug}`} className={`block rounded-lg px-3 py-2 ${c.slug === cat ? 'bg-indigo text-white' : ''}`}>{c.icone} {c.nom}</Link>)}
+      </nav>
+      <div className="min-w-0">
       <div className="mb-4 grid gap-2 md:grid-cols-3">
         <input type="search" aria-label="Rechercher un produit" placeholder="Rechercher un produit"
           className={champ} value={q} onChange={e => changer('q', e.target.value)} />
-        <select aria-label="Catégorie" className={champ} value={cat} onChange={e => changer('cat', e.target.value)}>
+        <select aria-label="Catégorie" className={champ} value={cat} onChange={e => aller(e.target.value ? `/categorie/${e.target.value}` : '/catalogue')}>
           <option value="">Toutes les catégories</option>
           {categories.map(c => <option key={c.slug} value={c.slug}>{c.nom}</option>)}
         </select>
@@ -48,8 +58,10 @@ export default function Catalogue() {
         </label>
       </div>
       <p role="status" className="mb-3 text-sm">{etat || `${liste.length} produit${liste.length > 1 ? 's' : ''}`}</p>
-      {etat ? null : liste.length ? <Grille liste={liste} /> :
+      {etat ? null : liste.length ? <><Grille liste={liste.slice(0, max)} />{liste.length > max && <button className="mx-auto mt-4 block rounded-full bg-indigo px-6 py-2 font-semibold text-white" onClick={() => setMax(max + 24)}>Voir plus de produits</button>}</> :
         <p>Aucun produit trouvé. <button className="underline" onClick={() => setParams({})}>Effacer les filtres</button></p>}
+      </div>
+      </div>
     </>
   )
 }

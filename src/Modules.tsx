@@ -1,3 +1,4 @@
+import Grille from './Liste'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import Statuts from './Statuts'
 import EditeurCategories from './Categories'
@@ -10,10 +11,6 @@ import type { Vue } from './Tableau'
 type Cmd = { id: number; nom: string; telephone: string; adresse: string; total: number; devise: string; statut: string; paiement: string; preuve: string | null; lignes: { produit_id: number; quantite: number }[] }
 const TITRES: Partial<Record<Vue, string>> = { paiements: 'Paiements', livraisons: 'Livraisons & suivi', clients: 'Clients', achats: 'Achats fournisseurs', fournisseurs: 'Fournisseurs', categories: 'Catégories', promotions: 'Promotions', utilisateurs: 'Utilisateurs' }
 const bouton = 'rounded-lg bg-[#6C2BD9] px-4 py-2 font-semibold text-white disabled:opacity-40'
-
-const Grille = ({ titres, lignes }: { titres: string[]; lignes: ReactNode[][] }) => lignes.length
-  ? <div className="overflow-x-auto"><table className="w-full text-left"><thead><tr>{titres.map(t => <th key={t} className="p-2">{t}</th>)}</tr></thead><tbody>{lignes.map((l, i) => <tr key={i} className="border-t border-[#E8E7F3]">{l.map((c, j) => <td key={j} className="p-2">{c}</td>)}</tr>)}</tbody></table></div>
-  : <p>Aucune donnée pour le moment.</p>
 
 export default function Modules({ vue, produits, sources, recharger }: { vue: Vue; produits: Produit[]; sources: Record<number, Source> | null; recharger: () => Promise<unknown> }) {
   const [cmds, setCmds] = useState<Cmd[]>([])
