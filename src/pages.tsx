@@ -14,7 +14,7 @@ export function Accueil() {
   const vitrine = produits.filter(p => p.photos?.length).slice(0, 3)
   return (
     <>
-      <section className="grid items-center gap-6 rounded-2xl bg-gradient-to-br from-night via-[#241064] to-indigo p-6 text-white md:grid-cols-2 md:p-10">
+      <section className="grid items-center gap-6 rounded-2xl bg-gradient-to-br from-night via-[#241064] to-indigo p-6 text-white md:grid-cols-2 md:p-10" style={contenu.banniere ? { backgroundImage: `linear-gradient(rgb(10 16 47 / .7), rgb(10 16 47 / .7)), url("${urlPhoto(contenu.banniere)}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
         <div>
           <h1 className="text-4xl font-extrabold leading-tight md:text-5xl">{contenu.titre}</h1>
           <p className="mt-3 text-lg">{contenu.texte}</p>

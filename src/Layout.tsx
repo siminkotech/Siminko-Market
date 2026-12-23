@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Abonnement } from './Infos'
 import { categories } from './data'
+import { urlPhoto } from './photos'
 import { useContenu } from './contenu'
 import { usePanier } from './panierStore'
 import { choisirPays, PAYS, usePays, type CodePays } from './pays'
@@ -10,6 +11,13 @@ export default function Layout() {
   const pays = usePays()
   const { contenu } = useContenu()
   const { pathname } = useLocation()
+  const logo = contenu.logo ? urlPhoto(contenu.logo) : '/logo-siminko.png'
+  useEffect(() => {
+    const style = document.documentElement.style
+    style.setProperty('--color-indigo', contenu.couleur)
+    style.setProperty('--color-night', contenu.sombre)
+    return () => { style.removeProperty('--color-indigo'); style.removeProperty('--color-night') }
+  }, [contenu.couleur, contenu.sombre])
   useEffect(() => {
     const noms: Record<string, string> = { '/catalogue': 'Boutique', '/promotions': 'Promotions', '/contact': 'Contact', '/info/faq': 'Questions fréquentes', '/suivi': 'Suivre ma commande', '/panier': 'Panier', '/compte': 'Mon compte' }
     const nom = noms[pathname] ?? categories.find(c => pathname === `/categorie/${c.slug}`)?.nom
@@ -26,7 +34,7 @@ export default function Layout() {
       </div>
       <header className="sticky top-0 z-10 bg-white shadow-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2">
-          <Link to="/"><img src="/logo-siminko.png" alt={contenu.nom} className="h-14" /></Link>
+          <Link to="/"><img src={logo} alt={contenu.nom} className="h-14" /></Link>
           <nav aria-label="Menu" className="order-last flex w-full gap-2 overflow-x-auto whitespace-nowrap text-sm font-semibold md:order-none md:w-auto">
             {[['/', 'Accueil'], ['/catalogue', 'Boutique'], ['/promotions', 'Promotions'], ['/info/faq', 'FAQ'], ['/contact', 'Contact']].map(([to, nom]) => (
               <NavLink key={to} to={to} end className={({ isActive }) => `rounded-full px-4 py-2 ${isActive ? 'bg-indigo text-white' : ''}`}>{nom}</NavLink>
@@ -41,7 +49,7 @@ export default function Layout() {
       <Abonnement />
       <footer className="bg-night px-4 py-8 text-sm text-white">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 md:grid-cols-4">
-          <div><img src="/logo-siminko.png" alt="" className="mb-2 h-14 rounded bg-white p-1" /><p>{contenu.pied}</p></div>
+          <div><img src={logo} alt="" className="mb-2 h-14 rounded bg-white p-1" /><p>{contenu.pied}</p></div>
           {([['Liens utiles', [['/', 'Accueil'], ['/catalogue', 'Boutique'], ['/promotions', 'Promotions'], ['/info/faq', 'FAQ'], ['/contact', 'Contact']]], ['Catégories', categories.slice(0, 6).map(c => [`/categorie/${c.slug}`, c.nom])], ['Informations', [['/info/mentions-legales', 'Mentions légales'], ['/info/confidentialite', 'Confidentialité'], ['/info/conditions', 'Conditions d’utilisation'], ['/suivi', 'Suivre ma commande']]]] as [string, string[][]][]).map(([titre, liens]) => (
             <div key={titre}><b className="mb-2 block">{titre}</b>{liens.map(([to, nom]) => <Link key={to} to={to} className="block py-1">{nom}</Link>)}</div>
           ))}
