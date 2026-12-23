@@ -6,6 +6,8 @@ import { supabase, useProduits } from './supabase'
 
 import Commandes from './Commandes'
 
+import ReglagesPaiement from './Reglages'
+
 const champ = 'rounded-lg border border-ink/20 bg-white px-3 py-2'
 
 function Gestion() {
@@ -24,6 +26,7 @@ function Gestion() {
       categorie: String(f.get('categorie')),
       prix: Number(f.get('prix')),
       rupture: f.get('rupture') === 'on',
+      prix_gnf: Number(f.get('prixGnf')) || null,
       ancien_prix: edition?.ancienPrix && edition.ancienPrix > Number(f.get('prix')) ? edition.ancienPrix : null,
     }
     const table = supabase.from('produits')
@@ -68,6 +71,7 @@ function Gestion() {
         <h2 className="text-xl font-extrabold md:col-span-3">{edition ? 'Modifier le produit' : 'Ajouter un produit'}</h2>
         <input name="nom" required aria-label="Nom" placeholder="Nom" defaultValue={edition?.nom} className={champ} />
         <input name="prix" type="number" min="1" step="1" required aria-label="Prix en FCFA" placeholder="Prix en FCFA" defaultValue={edition?.prix} className={champ} />
+        <input name="prixGnf" type="number" min="1" step="1" aria-label="Prix en GNF (Guinée)" placeholder="Prix en GNF (Guinée)" defaultValue={edition?.prixGnf} className={champ} />
         <select name="categorie" aria-label="Catégorie" defaultValue={edition?.categorie} className={champ}>
           {categories.map(c => <option key={c.slug} value={c.slug}>{c.nom}</option>)}
         </select>
@@ -78,12 +82,13 @@ function Gestion() {
       <ul className="divide-y divide-ink/10 rounded-lg bg-white">
         {liste.map(p => (
           <li key={p.id} className="flex items-center gap-3 p-3">
-            <span className="flex-1">{p.nom}<span className="block text-sm">{fcfa(p.prix)}{p.rupture && ' (rupture)'}</span></span>
+            <span className="flex-1">{p.nom}<span className="block text-sm">{fcfa(p.prix)}{p.prixGnf ? `, ${p.prixGnf.toLocaleString('fr-FR')} GNF` : ', pas de prix GNF'}{p.rupture && ' (rupture)'}</span></span>
             <button className="underline" onClick={() => setEdition(p)}>Modifier</button>
             <button className="text-red-700 underline" onClick={() => supprimer(p)}>Supprimer</button>
           </li>
         ))}
       </ul>
+      <ReglagesPaiement />
       <Commandes />
     </main>
   )

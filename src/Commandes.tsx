@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { fcfa } from './data'
+import { argent } from './pays'
 import { supabase } from './supabase'
 
-type Commande = { id: number; nom: string; telephone: string; adresse: string; total: number; statut: string; paiement: string; paiement_mode: string; lignes: { quantite: number; produits: { nom: string } | null }[] }
+type Commande = { id: number; nom: string; telephone: string; adresse: string; total: number; statut: string; paiement: string; paiement_mode: string; devise: string; pays: string | null; lignes: { quantite: number; produits: { nom: string } | null }[] }
 
 export default function Commandes() {
   const [liste, setListe] = useState<Commande[]>([])
@@ -31,7 +31,7 @@ export default function Commandes() {
       <p role="status">{erreur || (!liste.length && 'Aucune commande.')}</p>
       {liste.map(c => (
         <article key={c.id} className="rounded-lg bg-white p-3 text-sm">
-          <p className="font-semibold">N° {c.id}, {c.nom}, {fcfa(c.total)} ({c.paiement_mode})</p>
+          <p className="font-semibold">N° {c.id}, {c.nom}, {argent(c.total, c.devise)} ({c.paiement_mode}, {c.pays})</p>
           <p>{c.telephone}, {c.adresse}</p>
           <p>{c.lignes.map(l => `${l.quantite} × ${l.produits?.nom}`).join(', ')}</p>
           <div className="mt-2 flex flex-wrap gap-2">

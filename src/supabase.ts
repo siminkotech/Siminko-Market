@@ -13,7 +13,7 @@ export function useProduits() {
   const recharger = useCallback(async () => {
     const { data, error } = await supabase.from('produits').select('*').order('id')
     if (error) return setEtat('Impossible de charger les produits. Actualisez la page.')
-    setProduits(data.map(p => ({ ...p, ancienPrix: p.ancien_prix ?? undefined })))
+    setProduits(data.map(p => ({ ...p, ancienPrix: p.ancien_prix ?? undefined, prixGnf: p.prix_gnf ?? undefined })))
     setEtat('')
   }, [])
   useEffect(() => { void recharger() }, [recharger])

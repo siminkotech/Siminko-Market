@@ -1,14 +1,14 @@
 import { useSearchParams } from 'react-router-dom'
 import { categories } from './data'
 import Grille from './Grille'
-import { useProduits } from './supabase'
+import { useBoutique } from './pays'
 
 const normaliser = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 const champ = 'w-full rounded-lg border border-ink/20 bg-white px-3 py-2'
 
 export default function Catalogue() {
   const [params, setParams] = useSearchParams()
-  const { produits, etat } = useProduits()
+  const { produits, etat } = useBoutique()
   const q = params.get('q') ?? ''
   const cat = params.get('cat') ?? ''
   const tri = params.get('tri') ?? ''

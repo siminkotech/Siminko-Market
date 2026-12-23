@@ -1,7 +1,9 @@
-import { fcfa, categories, type Produit } from './data'
+import { categories, type Produit } from './data'
 import { changerQuantite, usePanier } from './panierStore'
+import { argent, PAYS, usePays } from './pays'
 export default function Grille({ liste }: { liste: Produit[] }) {
   const panier = usePanier()
+  const { devise } = PAYS[usePays()]
   return (
     <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
       {liste.map(p => (
@@ -11,8 +13,8 @@ export default function Grille({ liste }: { liste: Produit[] }) {
           </div>
           <div className="p-3">
             <h3 className="leading-snug">{p.nom}</h3>
-            <p className="mt-1 font-semibold text-indigo">{fcfa(p.prix)}</p>
-            {p.ancienPrix && <p className="text-sm text-ink/60 line-through">{fcfa(p.ancienPrix)}</p>}
+            <p className="mt-1 font-semibold text-indigo">{argent(p.prix, devise)}</p>
+            {p.ancienPrix && <p className="text-sm text-ink/60 line-through">{argent(p.ancienPrix, devise)}</p>}
             {p.rupture && <p className="text-sm font-semibold text-red-700">Rupture de stock</p>}
             {!p.rupture && <button className="mt-2 w-full rounded-lg bg-indigo py-2 text-sm font-semibold text-white" onClick={() => changerQuantite(p.id, (panier[p.id] ?? 0) + 1)}>{panier[p.id] ? `Dans le panier : ${panier[p.id]}` : 'Ajouter au panier'}</button>}
           </div>
