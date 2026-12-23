@@ -1,15 +1,18 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { categories } from './data'
+import { useContenu } from './contenu'
 import { usePanier } from './panierStore'
 import { choisirPays, PAYS, usePays, type CodePays } from './pays'
 export default function Layout() {
   const nombre = Object.values(usePanier()).reduce((s, n) => s + n, 0)
   const pays = usePays()
+  const { contenu } = useContenu()
   return (
     <>
+      {contenu.annonce && <p className="bg-sun px-4 py-1 text-center text-sm font-semibold">{contenu.annonce}</p>}
       <header className="sticky top-0 z-10 bg-indigo text-white">
         <div className="mx-auto max-w-5xl px-4">
-          <Link to="/" className="block py-3 font-display text-2xl font-extrabold">Siminko Market</Link>
+          <Link to="/" className="block py-3 font-display text-2xl font-extrabold">{contenu.nom}</Link>
           <Link to="/panier" className="absolute right-4 top-4 font-semibold">Panier ({nombre})</Link>
           <label className="mb-1 flex items-center gap-2 text-sm">Prix en
             <select value={pays} onChange={e => choisirPays(e.target.value as CodePays)} className="rounded bg-white px-2 py-1 text-ink">
@@ -29,7 +32,7 @@ export default function Layout() {
       <main className="mx-auto max-w-5xl px-4 py-6"><Outlet /></main>
       <footer className="space-y-2 px-4 py-8 text-center text-sm">
         <Link to="/suivi" className="block font-semibold underline">Suivre ma commande</Link>
-        <p>Siminko Market, version de démonstration</p>
+        <p>{contenu.pied}</p>
       </footer>
     </>
   )

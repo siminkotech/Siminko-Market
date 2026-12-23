@@ -1,17 +1,19 @@
 import { Link, useParams } from 'react-router-dom'
 import { categories } from './data'
+import { useContenu } from './contenu'
 import Grille from './Grille'
 import { useBoutique } from './pays'
 const Titre = ({ children }: { children: string }) => <h2 className="mb-3 mt-10 text-2xl font-extrabold">{children}</h2>
 
 export function Accueil() {
   const { produits, etat } = useBoutique()
+  const { contenu } = useContenu()
   return (
     <>
       <section className="rounded-2xl bg-sun p-6 md:p-10">
-        <h1 className="max-w-xl text-4xl font-extrabold leading-tight md:text-5xl">Des articles AliExpress et Alibaba, à payer en Mobile Money</h1>
-        <p className="mt-3">Choisissez, payez depuis votre téléphone, nous commandons pour vous.</p>
-        <a href="#populaires" className="mt-5 inline-block rounded-lg bg-indigo px-6 py-3 font-semibold text-white">Voir les produits</a>
+        <h1 className="max-w-xl text-4xl font-extrabold leading-tight md:text-5xl">{contenu.titre}</h1>
+        <p className="mt-3">{contenu.texte}</p>
+        <a href="#populaires" className="mt-5 inline-block rounded-lg bg-indigo px-6 py-3 font-semibold text-white">{contenu.bouton}</a>
       </section>
       <Titre>Catégories</Titre>
       <div className="grid grid-cols-3 gap-2 md:grid-cols-5">

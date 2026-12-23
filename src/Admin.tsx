@@ -5,6 +5,8 @@ import { categories, fcfa, type Produit } from './data'
 import { supabase, useProduits } from './supabase'
 
 import Commandes from './Commandes'
+import { EditeurContenu } from './contenu'
+import Modules from './Modules'
 import { envoyerPhotos, supprimerPhotos, urlPhoto } from './photos'
 
 import ChampsFournisseur from './ChampsFournisseur'
@@ -95,8 +97,8 @@ function Gestion() {
 
   return (
     <Cadre vue={vue} aller={setVue} produits={liste}>
-      {vue === 'tableau' && <Tableau produits={liste} sources={sources} aller={setVue} />}
-      <main className="mx-auto max-w-4xl space-y-6" hidden={vue === 'tableau'}>
+      {(vue === 'tableau' || vue === 'ventes') && <Tableau vue={vue} produits={liste} sources={sources} aller={setVue} />}
+      <main className="mx-auto max-w-6xl space-y-6" hidden={vue === 'tableau' || vue === 'ventes'}>
       <p role="status">{etat || message}</p>
       {erreurSources && <p role="alert" className="text-red-700">{erreurSources}</p>}
       <div className="space-y-6" hidden={vue !== 'produits'}>
@@ -152,8 +154,9 @@ function Gestion() {
         ))}
       </ul>
       </div>
-      <div hidden={vue !== 'reglages'}><ReglagesPaiement apres={() => void recharger()} /></div>
+      <div hidden={vue !== 'reglages'}><ReglagesPaiement apres={() => void recharger()} />{vue === 'reglages' && <EditeurContenu />}</div>
       {vue === 'commandes' && <Commandes />}
+      <Modules vue={vue} produits={liste} sources={sources} recharger={recharger} />
       </main>
     </Cadre>
   )

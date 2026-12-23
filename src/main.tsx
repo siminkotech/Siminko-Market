@@ -9,8 +9,10 @@ import Paiement from './Paiement'
 import Fiche from './Fiche'
 import Suivi from './Suivi'
 import './index.css'
+import { chargerCategories } from './Categories'
 
-createRoot(document.getElementById('root')!).render(
+// Attend les catégories, 3 secondes au plus.
+void Promise.race([chargerCategories(), new Promise(ok => setTimeout(ok, 3000))]).finally(() => createRoot(document.getElementById('root')!).render(
   <BrowserRouter>
     <Routes>
       <Route path="/admin" element={<Admin />} />
@@ -26,4 +28,4 @@ createRoot(document.getElementById('root')!).render(
       </Route>
     </Routes>
   </BrowserRouter>,
-)
+))

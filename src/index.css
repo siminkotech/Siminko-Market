@@ -6,3 +6,9 @@
 body { @apply bg-mist text-ink font-sans; }
 h1, h2 { @apply font-display; }
 :focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; }
+.sombre { filter: invert(.92) hue-rotate(180deg); }
+.sombre img { filter: invert(1) hue-rotate(180deg); }
+.admin :is(input:not([type=checkbox]):not(#recherche), select:not([aria-label=Période]), textarea) { border: 1px solid #d5d3ea; border-radius: .6rem; padding: .5rem .75rem; background: #fff; }
+.admin button { cursor: pointer; transition: filter .2s; }
+.admin button:hover:enabled { filter: brightness(1.12); }
+.admin button:disabled { cursor: default; }
