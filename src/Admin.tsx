@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import Tableau, { Cadre, type Vue } from './Tableau'
 import { categories, fcfa, type Produit } from './data'
 
 import { supabase, useProduits } from './supabase'
@@ -19,6 +19,7 @@ const champ = 'rounded-lg border border-ink/20 bg-white px-3 py-2'
 function Gestion() {
   const { produits: liste, etat, recharger } = useProduits()
   const [message, setMessage] = useState('')
+  const [vue, setVue] = useState<Vue>('tableau')
   const [edition, setEdition] = useState<Produit | null>(null)
   const [retirees, setRetirees] = useState<string[]>([])
   const [envoi, setEnvoi] = useState(false)
@@ -92,28 +93,13 @@ function Gestion() {
     await recharger()
   }
 
-  const stats = [
-    ['Produits', liste.length],
-    ['En rupture', liste.filter(p => p.rupture).length],
-    ['Catégories', categories.length],
-  ]
-
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-4">
-      <header className="flex items-center justify-between">
-        <h1 className="text-3xl font-extrabold">Administration</h1>
-        <Link to="/" className="underline">Voir la boutique</Link>
-      </header>
+    <Cadre vue={vue} aller={setVue} produits={liste}>
+      {vue === 'tableau' && <Tableau produits={liste} sources={sources} aller={setVue} />}
+      <main className="mx-auto max-w-4xl space-y-6" hidden={vue === 'tableau'}>
       <p role="status">{etat || message}</p>
       {erreurSources && <p role="alert" className="text-red-700">{erreurSources}</p>}
-      <button className="underline" onClick={() => supabase.auth.signOut()}>Se déconnecter</button>
-      <dl className="grid grid-cols-3 gap-2">
-        {stats.map(([nom, v]) => (
-          <div key={nom} className="rounded-lg bg-white p-3">
-            <dt className="text-sm">{nom}</dt><dd className="text-2xl font-semibold">{v}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="space-y-6" hidden={vue !== 'produits'}>
       <form key={`${numero}-${sources ? 1 : 0}`} onSubmit={enregistrer} className="grid gap-2 md:grid-cols-3">
         <h2 className="text-xl font-extrabold md:col-span-3">{edition ? 'Modifier le produit' : 'Ajouter un produit'}</h2>
         <input name="nom" required aria-label="Nom" placeholder="Nom" defaultValue={edition?.nom} className={champ} />
@@ -165,9 +151,11 @@ function Gestion() {
           </li>
         ))}
       </ul>
-      <ReglagesPaiement apres={() => void recharger()} />
-      <Commandes />
-    </main>
+      </div>
+      <div hidden={vue !== 'reglages'}><ReglagesPaiement apres={() => void recharger()} /></div>
+      {vue === 'commandes' && <Commandes />}
+      </main>
+    </Cadre>
   )
 }
 
