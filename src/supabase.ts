@@ -1,0 +1,21 @@
+import { createClient } from '@supabase/supabase-js'
+import { useCallback, useEffect, useState } from 'react'
+import type { Produit } from './data'
+
+export const supabase = createClient(
+  import.meta.env.VITE_SUPABASE_URL,
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+)
+
+export function useProduits() {
+  const [produits, setProduits] = useState<Produit[]>([])
+  const [etat, setEtat] = useState('Chargement des produits…')
+  const recharger = useCallback(async () => {
+    const { data, error } = await supabase.from('produits').select('*').order('id')
+    if (error) return setEtat('Impossible de charger les produits. Actualisez la page.')
+    setProduits(data.map(p => ({ ...p, ancienPrix: p.ancien_prix ?? undefined })))
+    setEtat('')
+  }, [])
+  useEffect(() => { void recharger() }, [recharger])
+  return { produits, etat, recharger }
+}

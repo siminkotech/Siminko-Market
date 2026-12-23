@@ -1,12 +1,14 @@
 import { useSearchParams } from 'react-router-dom'
-import { categories, produits } from './data'
+import { categories } from './data'
 import Grille from './Grille'
+import { useProduits } from './supabase'
 
 const normaliser = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 const champ = 'w-full rounded-lg border border-ink/20 bg-white px-3 py-2'
 
 export default function Catalogue() {
   const [params, setParams] = useSearchParams()
+  const { produits, etat } = useProduits()
   const q = params.get('q') ?? ''
   const cat = params.get('cat') ?? ''
   const tri = params.get('tri') ?? ''
@@ -45,8 +47,8 @@ export default function Catalogue() {
           En stock seulement
         </label>
       </div>
-      <p role="status" className="mb-3 text-sm">{liste.length} produit{liste.length > 1 ? 's' : ''}</p>
-      {liste.length ? <Grille liste={liste} /> :
+      <p role="status" className="mb-3 text-sm">{etat || `${liste.length} produit${liste.length > 1 ? 's' : ''}`}</p>
+      {etat ? null : liste.length ? <Grille liste={liste} /> :
         <p>Aucun produit trouvé. <button className="underline" onClick={() => setParams({})}>Effacer les filtres</button></p>}
     </>
   )

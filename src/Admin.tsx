@@ -1,31 +1,46 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { categories, produits, fcfa, type Produit } from './data'
+import { categories, fcfa, type Produit } from './data'
+
+import { supabase, useProduits } from './supabase'
+
+import Commandes from './Commandes'
 
 const champ = 'rounded-lg border border-ink/20 bg-white px-3 py-2'
 
-export default function Admin() {
-  // Copie locale : rien n'est enregistré tant qu'il n'y a pas de backend.
-  const [liste, setListe] = useState<Produit[]>(() => [...produits])
+function Gestion() {
+  const { produits: liste, etat, recharger } = useProduits()
+  const [message, setMessage] = useState('')
   const [edition, setEdition] = useState<Produit | null>(null)
 
-  function enregistrer(e: FormEvent<HTMLFormElement>) {
+  async function enregistrer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = e.currentTarget
     const f = new FormData(form)
     const nom = String(f.get('nom')).trim()
     if (!nom) return
-    const p: Produit = {
-      ...edition,
-      id: edition?.id ?? Math.max(0, ...liste.map(x => x.id)) + 1,
+    const p = {
       nom,
       categorie: String(f.get('categorie')),
       prix: Number(f.get('prix')),
       rupture: f.get('rupture') === 'on',
+      ancien_prix: edition?.ancienPrix && edition.ancienPrix > Number(f.get('prix')) ? edition.ancienPrix : null,
     }
-    setListe(edition ? liste.map(x => (x.id === p.id ? p : x)) : [...liste, p])
+    const table = supabase.from('produits')
+    const { error } = await (edition ? table.update(p).eq('id', edition.id).select().single() : table.insert(p))
+    setMessage(error ? 'Enregistrement refusé. Vérifiez les champs et reconnectez-vous.' : 'Produit enregistré.')
+    if (error) return
     setEdition(null)
     form.reset()
+    await recharger()
+  }
+
+  async function supprimer(p: Produit) {
+    if (!window.confirm(`Supprimer « ${p.nom} » ?`)) return
+    const { error } = await supabase.from('produits').delete().eq('id', p.id)
+    setMessage(error ? 'Suppression impossible : ce produit figure peut-être dans une commande.' : 'Produit supprimé.')
+    if (edition?.id === p.id) setEdition(null)
+    await recharger()
   }
 
   const stats = [
@@ -40,7 +55,8 @@ export default function Admin() {
         <h1 className="text-3xl font-extrabold">Administration</h1>
         <Link to="/" className="underline">Voir la boutique</Link>
       </header>
-      <p className="rounded-lg bg-sun p-3 text-sm">Démonstration : les changements disparaissent quand vous quittez ou actualisez la page.</p>
+      <p role="status">{etat || message}</p>
+      <button className="underline" onClick={() => supabase.auth.signOut()}>Se déconnecter</button>
       <dl className="grid grid-cols-3 gap-2">
         {stats.map(([nom, v]) => (
           <div key={nom} className="rounded-lg bg-white p-3">
@@ -64,13 +80,48 @@ export default function Admin() {
           <li key={p.id} className="flex items-center gap-3 p-3">
             <span className="flex-1">{p.nom}<span className="block text-sm">{fcfa(p.prix)}{p.rupture && ' (rupture)'}</span></span>
             <button className="underline" onClick={() => setEdition(p)}>Modifier</button>
-            <button className="text-red-700 underline" onClick={() => {
-              setListe(liste.filter(x => x.id !== p.id))
-              if (edition?.id === p.id) setEdition(null)
-            }}>Supprimer</button>
+            <button className="text-red-700 underline" onClick={() => supprimer(p)}>Supprimer</button>
           </li>
         ))}
       </ul>
+      <Commandes />
     </main>
+  )
+}
+
+export default function Admin() {
+  const [acces, setAcces] = useState<'attente' | 'anonyme' | 'refuse' | 'admin'>('attente')
+  const [erreur, setErreur] = useState('')
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => {
+      if (!session) return setAcces('anonyme')
+      // Différé : ne pas appeler Supabase directement dans ce rappel.
+      setTimeout(async () => {
+        const { data: ok } = await supabase.rpc('est_admin')
+        setAcces(ok ? 'admin' : 'refuse')
+      })
+    })
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  async function connexion(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const f = new FormData(e.currentTarget)
+    const { error } = await supabase.auth.signInWithPassword({ email: String(f.get('email')), password: String(f.get('mdp')) })
+    setErreur(error ? 'Connexion refusée. Vérifiez l’e-mail et le mot de passe.' : '')
+  }
+
+  if (acces === 'admin') return <Gestion />
+  if (acces === 'attente') return <p className="p-4">Vérification…</p>
+  if (acces === 'refuse') return <p className="p-4">Ce compte n’est pas administrateur. <button className="underline" onClick={() => supabase.auth.signOut()}>Se déconnecter</button></p>
+  return (
+    <form onSubmit={connexion} className="mx-auto grid max-w-sm gap-3 p-4">
+      <h1 className="text-2xl font-extrabold">Connexion administrateur</h1>
+      <input name="email" type="email" required aria-label="E-mail" placeholder="E-mail" autoComplete="username" className={champ} />
+      <input name="mdp" type="password" required aria-label="Mot de passe" placeholder="Mot de passe" autoComplete="current-password" className={champ} />
+      <button className="rounded-lg bg-indigo px-4 py-2 font-semibold text-white">Se connecter</button>
+      <p role="alert">{erreur}</p>
+    </form>
   )
 }

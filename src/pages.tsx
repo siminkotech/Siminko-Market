@@ -1,9 +1,11 @@
 import { Link, useParams } from 'react-router-dom'
-import { categories, produits } from './data'
+import { categories } from './data'
 import Grille from './Grille'
+import { useProduits } from './supabase'
 const Titre = ({ children }: { children: string }) => <h2 className="mb-3 mt-10 text-2xl font-extrabold">{children}</h2>
 
 export function Accueil() {
+  const { produits, etat } = useProduits()
   return (
     <>
       <section className="rounded-2xl bg-sun p-6 md:p-10">
@@ -21,6 +23,7 @@ export function Accueil() {
       </div>
       <div id="populaires" className="scroll-mt-28"><Titre>Produits populaires</Titre></div>
       <Grille liste={produits.filter(p => !p.ancienPrix)} />
+      <p role="status">{etat}</p>
       <Titre>Promotions</Titre>
       <Grille liste={produits.filter(p => p.ancienPrix)} />
       <Titre>Nos engagements</Titre>
@@ -33,11 +36,13 @@ export function Accueil() {
 
 export function Categorie() {
   const { slug } = useParams()
+  const { produits, etat } = useProduits()
   const cat = categories.find(c => c.slug === slug)
   if (!cat) return <p>Catégorie introuvable. <Link to="/" className="underline">Retour à l’accueil</Link></p>
   return (
     <>
       <h1 className="mb-4 text-3xl font-extrabold">{cat.nom}</h1>
+      <p role="status">{etat}</p>
       <Grille liste={produits.filter(p => p.categorie === slug)} />
     </>
   )

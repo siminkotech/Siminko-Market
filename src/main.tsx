@@ -4,6 +4,7 @@ import Layout from './Layout'
 import { Accueil, Categorie } from './pages'
 import Catalogue from './Catalogue'
 import Admin from './Admin'
+import Panier from './Panier'
 import './index.css'
 
 createRoot(document.getElementById('root')!).render(
@@ -12,6 +13,7 @@ createRoot(document.getElementById('root')!).render(
       <Route path="/admin" element={<Admin />} />
       <Route element={<Layout />}>
         <Route path="/" element={<Accueil />} />
+        <Route path="/panier" element={<Panier />} />
         <Route path="/catalogue" element={<Catalogue />} />
         <Route path="/categorie/:slug" element={<Categorie />} />
         <Route path="*" element={<Categorie />} />
