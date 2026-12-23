@@ -12,3 +12,8 @@ h1, h2 { @apply font-display; }
 .admin button { cursor: pointer; transition: filter .2s; }
 .admin button:hover:enabled { filter: brightness(1.12); }
 .admin button:disabled { cursor: default; }
+.admin, .admin :is(input, select, textarea, button) { font-family: "Times New Roman", Times, serif; }
+.admin { font-size: 16px; }
+.admin :is(.text-xs, .text-sm, .text-\[10px\], .text-\[11px\], .text-\[13px\], kbd) { font-size: 15px; }
+.admin :is(h1, h2, h3, th) { font-family: "Times New Roman", Times, serif; font-weight: 700; }
+.admin h2 { font-size: 18px; }

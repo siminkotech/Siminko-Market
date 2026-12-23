@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import Statuts from './Statuts'
 import EditeurCategories from './Categories'
 import { fcfa, type Produit } from './data'
 import { argent } from './pays'
@@ -38,14 +39,14 @@ export default function Modules({ vue, produits, sources, recharger }: { vue: Vu
     if (data && fenetre) fenetre.location.href = data.signedUrl
     else { fenetre?.close(); setMessage('Capture introuvable.') }
   }
-  const choix = (c: Cmd, cle: 'statut' | 'paiement', valeurs: string[]) => <select aria-label={cle} value={c[cle]} onChange={e => enregistrer('commandes', c.id, { [cle]: e.target.value })}>{valeurs.map(v => <option key={v}>{v}</option>)}</select>
+  const choix = (c: Cmd, cle: 'statut' | 'paiement') => <Statuts c={c} cles={[cle]} apres={charger} />
   const nom = (id: number) => produits.find(p => p.id === id)?.nom ?? 'Produit supprimé'
   const lien = (s?: Source) => s ? <a className="text-[#6C2BD9] underline" href={s.lien} target="_blank" rel="noreferrer">{FOURNISSEURS[s.fournisseur]}</a> : 'Non renseigné'
   const clients = [...new Map(cmds.map(c => [c.telephone, c])).values()]
 
   let contenu: ReactNode
-  if (vue === 'paiements') contenu = <Grille titres={['Commande', 'Client', 'Montant', 'Capture', 'Paiement']} lignes={cmds.map(c => [`#${c.id}`, c.nom, argent(c.total, c.devise), c.preuve ? <button className={bouton} onClick={() => preuve(c.preuve!)}>Voir</button> : 'Aucune', choix(c, 'paiement', ['attente', 'confirme', 'echoue'])])} />
-  else if (vue === 'livraisons') contenu = <Grille titres={['Commande', 'Client', 'Téléphone', 'Adresse', 'Statut']} lignes={cmds.map(c => [`#${c.id}`, c.nom, c.telephone, c.adresse, choix(c, 'statut', ['nouvelle', 'payee', 'preparation', 'expedition', 'livree', 'annulee'])])} />
+  if (vue === 'paiements') contenu = <Grille titres={['Commande', 'Client', 'Montant', 'Capture', 'Paiement']} lignes={cmds.map(c => [`#${c.id}`, c.nom, argent(c.total, c.devise), c.preuve ? <button className={bouton} onClick={() => preuve(c.preuve!)}>Voir</button> : 'Aucune', choix(c, 'paiement')])} />
+  else if (vue === 'livraisons') contenu = <Grille titres={['Commande', 'Client', 'Téléphone', 'Adresse', 'Statut']} lignes={cmds.map(c => [`#${c.id}`, c.nom, c.telephone, c.adresse, choix(c, 'statut')])} />
   else if (vue === 'clients') contenu = <Grille titres={['Nom', 'Téléphone', 'Adresse', 'Commandes']} lignes={clients.map(c => [c.nom, c.telephone, c.adresse, cmds.filter(x => x.telephone === c.telephone).length])} />
   else if (vue === 'achats') contenu = <Grille titres={['Commande', 'Produit', 'Qté', 'Coût estimé', 'Acheter chez']} lignes={cmds.filter(c => c.paiement === 'confirme' && ['nouvelle', 'payee', 'preparation'].includes(c.statut)).flatMap(c => c.lignes.map(l => { const s = sources?.[l.produit_id]; return [`#${c.id}`, nom(l.produit_id), l.quantite, s ? `${(cout(s) * l.quantite).toLocaleString('fr-FR')} GNF` : '—', lien(s)] }))} />
   else if (vue === 'fournisseurs') contenu = <Grille titres={['Produit', 'Fournisseur', 'Contact', 'Coût unitaire']} lignes={Object.values(sources ?? {}).map(s => [nom(s.produit_id), lien(s), s.contact || '—', `${cout(s).toLocaleString('fr-FR')} GNF`])} />

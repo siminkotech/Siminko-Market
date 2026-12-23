@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import Statuts from './Statuts'
 import { argent } from './pays'
 import { FOURNISSEURS, useSources } from './sources'
 import { supabase } from './supabase'
@@ -22,17 +23,6 @@ export default function Commandes() {
     setImages(Object.fromEntries((liens.data ?? []).map(l => [l.path ?? '', l.signedUrl ?? ''])))
   }, [])
   useEffect(() => { void charger() }, [charger])
-
-  async function changer(id: number, valeurs: { statut?: string; paiement?: string }) {
-    const { error } = await supabase.from('commandes').update(valeurs).eq('id', id)
-    if (error) return setErreur('Modification refusée.')
-    await charger()
-  }
-  const choix = (id: number, cle: 'statut' | 'paiement', valeur: string, options: string[]) => (
-    <select aria-label={cle} value={valeur} className="rounded border border-ink/20 p-1" onChange={e => changer(id, { [cle]: e.target.value })}>
-      {options.map(o => <option key={o}>{o}</option>)}
-    </select>
-  )
 
   return (
     <section className="space-y-2">
@@ -63,10 +53,7 @@ export default function Commandes() {
               {!(c.preuve && images[c.preuve]) && <dd>Pas de capture disponible</dd>}
             </dl>
           </div>
-          <div className="mt-2 flex flex-wrap gap-2">
-            Commande {choix(c.id, 'statut', c.statut, ['nouvelle', 'payee', 'preparation', 'expedition', 'livree', 'annulee'])}
-            Paiement {choix(c.id, 'paiement', c.paiement, ['attente', 'confirme', 'echoue'])}
-          </div>
+          <div className="mt-2"><Statuts c={c} cles={['statut', 'paiement']} apres={charger} /></div>
         </article>
       ))}
     </section>

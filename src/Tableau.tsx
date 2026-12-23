@@ -13,7 +13,7 @@ const MENU: [string, typeof House, Vue?][] = [['Tableau de bord', House, 'tablea
 const Periode = createContext(7)
 const NOM = 'Siminko Tech'
 // Toute la page est dessinée en 1672 × 941 (l’image de référence) puis mise à l’échelle de la fenêtre.
-const taille = () => ({ z: innerWidth < 1024 ? 0 : Math.min(innerWidth / 1500, innerHeight / 860), w: innerWidth, h: innerHeight })
+const taille = () => ({ z: innerWidth < 1024 ? 0 : Math.max(.95, Math.min(1.05, innerWidth / 1500, innerHeight / 860)), w: innerWidth, h: innerHeight })
 const depuis = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return d }
 const STATUTS: Record<string, [string, string]> = { nouvelle: ['Nouvelle', 'bg-blue-100 text-blue-800'], payee: ['Payée', 'bg-violet-100 text-violet-800'], preparation: ['En préparation', 'bg-amber-100 text-amber-800'], expedition: ['Expédiée', 'bg-emerald-100 text-emerald-800'], livree: ['Livrée', 'bg-green-100 text-green-800'], annulee: ['Annulée', 'bg-red-100 text-red-800'] }
 const nb = (n: number) => n.toLocaleString('fr-FR')
@@ -55,14 +55,14 @@ export function Cadre({ vue, aller, produits, children }: { vue: Vue; aller: (v:
     <div style={bureau ? { zoom: t.z, width: t.w / t.z, height: t.h / t.z } : undefined} className={`flex bg-[#F8F9FD] admin text-[15px] text-[#0A102F] ${sombre ? 'sombre' : ''} ${bureau ? 'overflow-hidden' : 'min-h-screen'}`}>
       {ouvert && <div className="fixed inset-0 z-20 bg-black/40 lg:hidden" onClick={() => setOuvert(false)} />}
       <aside className={`flex w-60 shrink-0 flex-col overflow-y-auto bg-[#0A102F] p-3 text-white max-lg:fixed max-lg:inset-y-0 max-lg:z-30 ${ouvert ? '' : 'max-lg:hidden'}`}>
-        <img src="/logo-siminko.png" alt="Siminko Market" className="mx-auto mb-3 w-44 rounded-lg bg-white p-1.5" />
+        <img src="/logo-siminko.png" alt="Siminko Market" className="mx-auto mb-3 w-32 rounded-lg bg-white p-1.5" />
         {MENU.map(([nom, I, v], i) => {
           const actif = v === vue && MENU.findIndex(m => m[2] === vue) === i
-          return <button key={nom} disabled={!v} title={v ? nom : 'Bientôt disponible'} onClick={() => v && va(v)} className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 transition duration-200 disabled:opacity-40 ${actif ? 'bg-gradient-to-r from-[#6C2BD9] to-[#8150F5] font-semibold' : 'enabled:hover:translate-x-0.5 enabled:hover:bg-white/10'}`}><I size={18} />{nom}{nom === 'Commandes' && nouvelles > 0 && <span className="ml-auto rounded-full bg-[#6C2BD9] px-2 text-xs">{nouvelles}</span>}</button>
+          return <button key={nom} disabled={!v} title={v ? nom : 'Bientôt disponible'} onClick={() => v && va(v)} className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-1.5 transition duration-200 disabled:opacity-40 ${actif ? 'bg-gradient-to-r from-[#6C2BD9] to-[#8150F5] font-semibold' : 'enabled:hover:translate-x-0.5 enabled:hover:bg-white/10'}`}><I size={18} />{nom}{nom === 'Commandes' && nouvelles > 0 && <span className="ml-auto rounded-full bg-[#6C2BD9] px-2 text-xs">{nouvelles}</span>}</button>
         })}
-        <a href="/" className="mt-auto flex items-center gap-3 rounded-xl border border-[#6C2BD9] p-3"><ShoppingBag size={22} color="#A78BFA" /><span><b className="block">SIMINKO MARKET</b>Voir la boutique →</span></a>
-        <p className="mt-3 flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-[#6C2BD9] font-bold">ST</span><span><b className="block">{NOM}</b>Administrateur</span></p>
-        <button onClick={() => supabase.auth.signOut()} className="mt-2 flex justify-center gap-2 border-t border-white/10 pt-2"><LogOut size={18} />Se déconnecter</button>
+        <a href="/" className="mt-auto flex items-center gap-3 rounded-xl border border-[#6C2BD9] px-3 py-1"><ShoppingBag size={22} color="#A78BFA" /><span>Voir la boutique →</span></a>
+        <p className="mt-1 flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-[#6C2BD9] font-bold">ST</span><span><b className="block">{NOM}</b>Administrateur</span></p>
+        <button onClick={() => supabase.auth.signOut()} className="mt-1 flex shrink-0 justify-center gap-2 border-t border-white/10 pt-1"><LogOut size={18} />Se déconnecter</button>
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <header className="flex h-[72px] shrink-0 items-center gap-4 border-b border-[#E8E7F3] bg-white px-6">
@@ -166,7 +166,7 @@ export default function Tableau({ vue, produits, sources, aller }: { vue: Vue; p
 
   return (
     <main className="flex flex-col gap-3 lg:h-full">
-      <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[linear-gradient(110deg,#0A102F,#6C2BD9,#8150F5)] px-8 py-4 text-white">
+      <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[linear-gradient(110deg,#0A102F,#6C2BD9,#8150F5)] px-8 py-2 text-white">
         <div><h1 className="text-[28px] font-bold">Bonjour {NOM} 👋</h1><p>Voici un aperçu de votre boutique aujourd’hui.</p></div>
         <ChartColumn size={64} className="ml-auto opacity-30 max-sm:hidden" /><ShoppingBag size={72} className="opacity-60 max-sm:hidden" />
         <div className="flex gap-2">
@@ -192,11 +192,11 @@ export default function Tableau({ vue, produits, sources, aller }: { vue: Vue; p
           {!top.length && <p>Aucune vente confirmée sur la période.</p>}
           {top.map(([id, n], i) => { const p = produits.find(p => p.id === id); return <div key={id} className="flex items-center gap-2 py-1"><b>{i + 1}</b>{p?.photos?.[0] ? <img src={urlPhoto(p.photos[0])} alt="" className="size-9 rounded object-cover" /> : <Package className="size-9 p-2" />}<div className="min-w-0 flex-1"><p className="truncate font-semibold">{p?.nom ?? 'Produit supprimé'}</p><p className="text-[13px]">{n} vente(s)</p><div className="h-1 rounded bg-[#6C2BD9]" style={{ width: `${(n / unites) * 100}%` }} /></div><b>{Math.round((n / unites) * 100)} %</b></div> })}
         </section>
-        <section className="rounded-xl bg-gradient-to-br from-[#0A102F] to-[#6C2BD9] p-4 text-white"><h2 className="font-bold">Performance globale</h2><p className="my-2 text-3xl font-bold">{somme(avant) ? `${(((somme(periode) - somme(avant)) / somme(avant)) * 100).toFixed(1)} %` : '—'}</p><p className="text-xs">{somme(avant) ? 'du chiffre d’affaires, par rapport à la période précédente' : 'Données insuffisantes pour comparer'}</p><div className="my-2 flex h-16 items-end gap-1">{courbe.slice(-12).map((m, i) => <i key={i} className="flex-1 rounded-t bg-[#A78BFA]" style={{ height: `${(m / haut) * 100}%` }} />)}</div><button className="w-full rounded-lg bg-white py-2 font-bold text-[#0A102F]" onClick={() => aller('ventes')}>Voir le rapport →</button></section>
+        <section className="rounded-xl bg-gradient-to-br from-[#0A102F] to-[#6C2BD9] p-4 text-white"><h2 className="font-bold">Performance globale</h2><p className="text-2xl font-bold">{somme(avant) ? `${(((somme(periode) - somme(avant)) / somme(avant)) * 100).toFixed(1)} %` : '—'}</p><p className="text-xs">{somme(avant) ? 'du chiffre d’affaires, par rapport à la période précédente' : 'Données insuffisantes pour comparer'}</p><button className="mt-3 w-full rounded-lg bg-white py-2 font-bold text-[#0A102F]" onClick={() => aller('ventes')}>Voir le rapport →</button></section>
       </div>
       <div className="grid gap-3 lg:grid-rows-[minmax(0,1fr)] lg:min-h-0 lg:flex-1 lg:grid-cols-[1.2fr_2.1fr_1.35fr]">
         <section className={carte}>{titre('Gestion des stocks', 'produits', Box)}
-          <div className="float-left mr-4 grid size-28 place-items-center rounded-full" style={{ background: `conic-gradient(#10B981 ${dispo}%, #E8E7F3 0)` }}><span className="grid size-24 place-items-center rounded-full bg-white text-2xl font-bold">{dispo} %</span></div>
+          <div className="float-left mr-3 grid size-24 place-items-center rounded-full" style={{ background: `conic-gradient(#10B981 ${dispo}%, #E8E7F3 0)` }}><span className="grid size-20 place-items-center rounded-full bg-white text-2xl font-bold">{dispo} %</span></div>
           <p>Disponibles à la vente : <b>{produits.length - rupture.length}</b></p><p>Indisponibles : <b className="text-[#EF4444]">{rupture.length}</b></p>
           <p>Payées, à traiter : <b className="text-[#F59E0B]">{cmds.filter(c => c.paiement === 'confirme' && ['nouvelle', 'payee'].includes(c.statut)).length}</b></p>
           {rupture.slice(0, 3).map(p => <p key={p.id} className="truncate text-xs text-slate-500">À vérifier : {p.nom}</p>)}

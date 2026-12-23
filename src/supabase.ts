@@ -1,10 +1,12 @@
 import { createClient } from '@supabase/supabase-js'
+import { fetchNotifie } from './notification'
 import { useCallback, useEffect, useState } from 'react'
 import type { Produit } from './data'
 
 export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+  { global: { fetch: fetchNotifie } },
 )
 
 export function useProduits() {
