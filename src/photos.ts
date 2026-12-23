@@ -1,6 +1,7 @@
 import { supabase } from './supabase'
 
-export const urlPhoto = (chemin: string) => supabase.storage.from('produits').getPublicUrl(chemin).data.publicUrl
+// Un chemin qui commence par « / » désigne une image livrée avec le site.
+export const urlPhoto = (chemin: string) => chemin.startsWith('/') ? chemin : supabase.storage.from('produits').getPublicUrl(chemin).data.publicUrl
 
 // Réduit la photo avant l'envoi : une image de téléphone pèse plusieurs Mo.
 async function reduire(fichier: File): Promise<Blob> {
@@ -17,7 +18,8 @@ async function reduire(fichier: File): Promise<Blob> {
 }
 
 export const supprimerPhotos = async (chemins: string[]) => {
-  if (chemins.length) await supabase.storage.from('produits').remove(chemins)
+  const stockees = chemins.filter(c => !c.startsWith('/'))
+  if (stockees.length) await supabase.storage.from('produits').remove(stockees)
 }
 
 export async function envoyerPhotos(fichiers: File[]) {
