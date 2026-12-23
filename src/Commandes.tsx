@@ -2,15 +2,21 @@ import { useCallback, useEffect, useState } from 'react'
 import { argent } from './pays'
 import { supabase } from './supabase'
 
-type Commande = { id: number; nom: string; telephone: string; adresse: string; total: number; statut: string; paiement: string; paiement_mode: string; devise: string; pays: string | null; lignes: { quantite: number; produits: { nom: string } | null }[] }
+type Commande = { id: number; nom: string; telephone: string; adresse: string; total: number; statut: string; paiement: string; paiement_mode: string; devise: string; preuve: string | null; pays: string | null; creee_le: string; lignes: { quantite: number; produits: { nom: string } | null }[] }
 
 export default function Commandes() {
   const [liste, setListe] = useState<Commande[]>([])
   const [erreur, setErreur] = useState('')
+  const [images, setImages] = useState<Record<string, string>>({})
   const charger = useCallback(async () => {
     const { data, error } = await supabase.from('commandes').select('*, lignes(quantite, produits(nom))').order('id', { ascending: false }).limit(50)
     setErreur(error ? 'Impossible de charger les commandes.' : '')
-    if (data) setListe(data as Commande[])
+    if (!data) return
+    setListe(data as Commande[])
+    const chemins = (data as Commande[]).flatMap(c => (c.preuve ? [c.preuve] : []))
+    if (!chemins.length) return
+    const liens = await supabase.storage.from('preuves').createSignedUrls(chemins, 3600)
+    setImages(Object.fromEntries((liens.data ?? []).map(l => [l.path ?? '', l.signedUrl ?? ''])))
   }, [])
   useEffect(() => { void charger() }, [charger])
 
@@ -34,6 +40,19 @@ export default function Commandes() {
           <p className="font-semibold">N° {c.id}, {c.nom}, {argent(c.total, c.devise)} ({c.paiement_mode}, {c.pays})</p>
           <p>{c.telephone}, {c.adresse}</p>
           <p>{c.lignes.map(l => `${l.quantite} × ${l.produits?.nom}`).join(', ')}</p>
+          <div className="mt-2 flex gap-3 rounded-lg border border-ink/10 p-2">
+            {c.preuve && images[c.preuve] && (
+              <a href={images[c.preuve]} target="_blank" rel="noreferrer" className="shrink-0">
+                <img src={images[c.preuve]} alt={`Capture de paiement, commande ${c.id}`} className="h-28 w-20 rounded object-cover" />
+              </a>
+            )}
+            <dl>
+              <dt>Montant à retrouver</dt><dd className="text-xl font-extrabold">{argent(c.total, c.devise)}</dd>
+              <dt className="mt-1">Commande passée le</dt>
+              <dd className="font-semibold">{new Date(c.creee_le).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}</dd>
+              {!(c.preuve && images[c.preuve]) && <dd>Pas de capture disponible</dd>}
+            </dl>
+          </div>
           <div className="mt-2 flex flex-wrap gap-2">
             Commande {choix(c.id, 'statut', c.statut, ['nouvelle', 'payee', 'preparation', 'expedition', 'livree', 'annulee'])}
             Paiement {choix(c.id, 'paiement', c.paiement, ['attente', 'confirme', 'echoue'])}

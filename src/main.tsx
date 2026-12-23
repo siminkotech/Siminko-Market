@@ -5,6 +5,7 @@ import { Accueil, Categorie } from './pages'
 import Catalogue from './Catalogue'
 import Admin from './Admin'
 import Panier from './Panier'
+import Paiement from './Paiement'
 import './index.css'
 
 createRoot(document.getElementById('root')!).render(
@@ -14,6 +15,7 @@ createRoot(document.getElementById('root')!).render(
       <Route element={<Layout />}>
         <Route path="/" element={<Accueil />} />
         <Route path="/panier" element={<Panier />} />
+        <Route path="/paiement" element={<Paiement />} />
         <Route path="/catalogue" element={<Catalogue />} />
         <Route path="/categorie/:slug" element={<Categorie />} />
         <Route path="*" element={<Categorie />} />
