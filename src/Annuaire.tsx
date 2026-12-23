@@ -24,7 +24,8 @@ export default function Annuaire() {
     e.preventDefault()
     const form = e.currentTarget
     const f = new FormData(form)
-    const v = Object.fromEntries(CHAMPS.map(([c]) => [c, String(f.get(c)).trim()]))
+    const lire = (c: string) => String(f.get(c)).trim()
+    const v = { nom: lire('nom'), pays: lire('pays'), contact: lire('contact'), site: lire('site') }
     const table = supabase.from('fournisseurs')
     const { error } = await (id ? table.update(v).eq('id', id).select().single() : table.insert(v).select().single())
     setMessage(error ? 'Refusé. Le nom doit être unique et le site commencer par https://.' : 'Enregistré ✓')
