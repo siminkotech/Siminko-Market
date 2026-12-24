@@ -125,3 +125,7 @@ Base existante : ne pas rejouer schema.sql. Base neuve : l'ordre complet des scr
 - 13 articles du propriétaire : supabase/nouveaux-articles.sql, photos public/catalogue/art-*. À exécuter une fois.
 - Anciens articles supprimés (ceux liés à une commande sont cachés). Anciennes photos et scripts « mode » retirés.
 - Prix 0 et indisponibles : à saisir dans /admin avec les tailles.
+
+## 24/12/2026 : lot 2
+- supabase/ajout-articles-prix.sql : 11 articles, photos public/catalogue/lot2-*. Tous en stock.
+- Prix AU HASARD (200 000 à 500 000 GNF) et tailles par défaut : à vérifier avant toute vente.
