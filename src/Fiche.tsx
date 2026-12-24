@@ -60,11 +60,22 @@ function Contenu({ id }: { id?: string }) {
     changerQuantite(cle, (panier[cle] ?? 0) + nombre)
     setNombre(1)
   }
-  const similaires = produits.filter(x => x.categorie === p.categorie && x.id !== p.id && !x.rupture).slice(0, 4)
+  // Même catégorie d'abord, puis le reste ; les articles en stock avant les autres.
+  const rang = (x: typeof p) => (x.categorie === p.categorie ? 0 : 2) + (x.rupture ? 1 : 0)
+  const similaires = produits.filter(x => x.id !== p.id).sort((a, b) => rang(a) - rang(b)).slice(0, 6)
+  const infos = [
+    ['Catégorie', categorie?.nom], ['Tailles', tailles.join(', ')], ['Couleurs', couleurs.join(', ')],
+    ['Disponibilité', p.rupture ? 'Indisponible pour le moment' : 'Disponible à la commande'],
+    ['Livraison estimée', p.delai], ['Paiement', moyen], ['Référence', `SM-${p.id}`],
+  ].filter(([, v]) => v)
 
   return (
     <>
-    <article className="grid gap-6 md:grid-cols-2">
+    <nav aria-label="Fil d’Ariane" className="mb-3 flex gap-2 text-sm text-ink/70">
+      <Link to="/catalogue" className="underline">Boutique</Link><span aria-hidden>›</span>
+      <Link to={`/categorie/${p.categorie}`} className="underline">{categorie?.nom ?? p.categorie}</Link>
+    </nav>
+    <article className="grid gap-5 md:grid-cols-2 md:gap-8">
       <div>
         <div className="grid aspect-square place-items-center overflow-hidden rounded-2xl bg-white text-8xl">
           {photos.length
@@ -83,14 +94,13 @@ function Contenu({ id }: { id?: string }) {
         )}
       </div>
       <div className="space-y-3">
-        <Link to={`/categorie/${p.categorie}`} className="text-sm underline">{categorie?.nom}</Link>
-        <h1 className="text-3xl font-extrabold">{p.nom}</h1>
+        <h1 className="text-2xl font-extrabold md:text-3xl">{p.nom}</h1>
         <p className="font-display text-3xl font-extrabold text-indigo">{p.prix ? argent(p.prix, devise) : 'Prix bientôt disponible'}</p>
         {p.ancienPrix && <p className="text-ink/60 line-through">{argent(p.ancienPrix, devise)}</p>}
-        {!p.rupture && <>
+        <>
           <Choix nom="Taille" liste={tailles} valeur={taille} choisir={v => { setTaille(v); setManque('') }} />
           <Choix nom="Couleur" liste={couleurs} valeur={couleur} choisir={v => { setCouleur(v); setManque('') }} />
-        </>}
+        </>
         {manque && <p role="alert" className="font-semibold text-red-700">{manque}</p>}
         {p.rupture
           ? <p className="font-semibold text-red-700">{p.prix ? 'Rupture de stock' : 'Pas encore disponible à la commande'}</p>
@@ -103,15 +113,24 @@ function Contenu({ id }: { id?: string }) {
               <button className="flex-1 rounded-lg bg-indigo py-3 font-semibold text-white" onClick={ajouter}>Ajouter au panier</button>
             </div>}
         {quantite > 0 && <Link to="/panier" className="block rounded-lg bg-sun py-3 text-center font-semibold">Voir le panier ({quantite} de cet article)</Link>}
-        {p.delai && <p>Livraison estimée : <strong>{p.delai}</strong></p>}
-        <p className="text-sm">Paiement par {moyen}.</p>
-        {p.description && <p className="whitespace-pre-line pt-2">{p.description}</p>}
       </div>
     </article>
+    <section className="mt-8 grid gap-3 md:grid-cols-2">
+      {p.description && <div className="rounded-2xl bg-white p-4 md:p-6">
+        <h2 className="mb-2 text-lg font-extrabold">Description</h2>
+        <p className="whitespace-pre-line">{p.description}</p>
+      </div>}
+      <div className="rounded-2xl bg-white p-4 md:p-6">
+        <h2 className="mb-2 text-lg font-extrabold">Informations sur l’article</h2>
+        <dl className="divide-y divide-ink/10">
+          {infos.map(([nom, valeur]) => <div key={nom} className="grid grid-cols-[9rem_1fr] gap-2 py-2"><dt className="text-ink/60">{nom}</dt><dd className="font-semibold">{valeur}</dd></div>)}
+        </dl>
+      </div>
+    </section>
     <Avis produit={p.id} />
     {similaires.length > 0 && (
       <section>
-        <h2 className="mb-3 mt-10 text-2xl font-extrabold">Produits similaires</h2>
+        <h2 className="mb-3 mt-10 text-2xl font-extrabold">Articles similaires</h2>
         <Grille liste={similaires} />
       </section>
     )}

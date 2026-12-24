@@ -103,3 +103,11 @@ Base existante : ne pas rejouer schema.sql. Base neuve : l'ordre complet des scr
 
 ## 24/12/2026 : texte et menu
 - Boutique : texte un peu plus petit (ordinateur et téléphone), grand titre de l’accueil réduit, menu centré. Texte de l’administration réduit aussi.
+
+## 24/12/2026 : boutique réorganisée
+- Cartes plus petites, sans sous-description, tailles ni couleurs. Bouton « Choisir la taille ».
+- Boutique : rayons avec nombre d'articles, recherche, tri, stock, filtre par taille, 20 articles par page.
+- Fiche : fil d'Ariane, choix de la taille par le client, description, informations, avis, 6 articles similaires.
+- Fichiers : src/Grille.tsx, src/Catalogue.tsx, src/Fiche.tsx. Supabase et Cloudflare non modifiés.
+- Testé : compilation ; boutique et fiche à 360 et 1280 px avec de faux articles ; taille obligatoire avant l'ajout au panier.
+- Non testé : vraie base, paiement, vrai téléphone.
