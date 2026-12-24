@@ -3,27 +3,11 @@ import { Link, useParams } from 'react-router-dom'
 import { categories } from './data'
 import Grille from './Grille'
 import Avis from './Avis'
+import Choix from './Choix'
 import { changerQuantite, usePanier } from './panierStore'
 import { argent, PAYS, useBoutique, usePays } from './pays'
 import { urlPhoto } from './photos'
 import { cleLigne } from './variantes'
-
-function Choix({ nom, liste, valeur, choisir }: { nom: string; liste: string[]; valeur: string; choisir: (v: string) => void }) {
-  if (!liste.length) return null
-  return (
-    <fieldset>
-      <legend className="mb-1 font-semibold">{nom}</legend>
-      <div className="flex flex-wrap gap-2">
-        {liste.map(v => (
-          <label key={v} className="cursor-pointer rounded-lg border-2 border-ink/15 bg-white px-4 py-2 has-checked:border-indigo has-checked:bg-indigo has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-sun">
-            <input type="radio" name={nom} value={v} checked={valeur === v} onChange={() => choisir(v)} className="sr-only" />
-            {v}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  )
-}
 
 export default function Fiche() {
   const { id } = useParams()

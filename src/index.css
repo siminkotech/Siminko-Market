@@ -41,3 +41,10 @@ a, button, summary, select { touch-action: manipulation; }
 .hero { background: linear-gradient(120deg, #fff 0%, #edf4ff 55%, #efe9ff 100%); }
 .lueur { position: absolute; width: 22rem; height: 22rem; border-radius: 50%; opacity: .18; pointer-events: none; background-image: none; -webkit-mask-image: radial-gradient(closest-side, #000, transparent); mask-image: radial-gradient(closest-side, #000, transparent); }
 @media (min-width: 768px) { .fondu { mask-image: linear-gradient(to right, transparent, #000 18%); } }
+/* Fenêtre d’achat et notification : entrée rapide. */
+@media (prefers-reduced-motion: no-preference) {
+  .fenetre[open], .entree-notif { animation: notif .18s ease-out; }
+  .fenetre[open]::backdrop { animation: entree .18s ease-out; }
+}
+@keyframes notif { from { opacity: 0; transform: translateY(-1.5rem) scale(.97); } }
+html:has(.fenetre[open]) { overflow: hidden; }

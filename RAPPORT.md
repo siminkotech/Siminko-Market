@@ -116,3 +116,7 @@ Base existante : ne pas rejouer schema.sql. Base neuve : l'ordre complet des scr
 - Cadre photo identique (3:4, bords légèrement recadrés), titre sur 2 lignes, bouton Acheter ; prix affiché sur la fiche.
 - Fiche : photo contenue dans son cadre, bouton Ajouter au panier toujours visible (grisé si indisponible).
 - Testé : 5 vraies photos, faux prix, 360 et 1564 px. Non testé : vraie base, vrai téléphone.
+
+## Étape : filtres à gauche et fenêtre d’achat
+- Filtres à gauche sur ordinateur (en haut sur téléphone). « Acheter » ouvre une fenêtre avec 3 vignettes (détails de la photo si l’article en a moins de 4), puis retour à la boutique après ajout.
+- Testé : affichage et clics dans un navigateur avec des données d’exemple. Non testé : npm run build (paquets indisponibles), vraie base, déploiement.
