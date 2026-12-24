@@ -11,7 +11,7 @@ export default function Messages() {
   useEffect(() => {
     const charger = async () => {
       if (document.hidden) return
-      // Tant que cette page est visible, l'assistant vous laisse 3 minutes pour répondre.
+      // Tant que cette page est visible, la réponse automatique vous laisse 3 minutes pour répondre.
       await supabase.rpc('vendeur_present')
       const { data, error } = await supabase.rpc('conversations')
       setErreur(error ? 'Exécutez supabase/messagerie.sql dans Supabase, puis actualisez.' : '')

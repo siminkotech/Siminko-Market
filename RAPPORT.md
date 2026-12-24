@@ -135,3 +135,8 @@ Base existante : ne pas rejouer schema.sql. Base neuve : l'ordre complet des scr
 - supabase/messagerie.sql, supabase/functions/assistant/index.ts, src/Fil.tsx, src/Messages.tsx.
 - Secrets de la fonction : ANTHROPIC_API_KEY, CALLMEBOT_PHONE, CALLMEBOT_APIKEY, SITE_URL. « Verify JWT » désactivé (vérifié dans le code).
 - Non testé en ligne : assistant et alerte WhatsApp.
+
+## 24/12/2026 : IA retirée (aucun service payant)
+- La fonction « assistant » n'appelle plus Anthropic : message d'attente + alerte WhatsApp (CallMeBot), une fois par 30 min et par client.
+- Fichiers : supabase/functions/assistant/index.ts, src/Fil.tsx, src/Compte.tsx, src/Messages.tsx. Aucun SQL à relancer.
+- À faire en ligne : redéployer la fonction dans Supabase, supprimer le secret ANTHROPIC_API_KEY.

@@ -91,7 +91,7 @@ export default function Compte() {
         <section>
           <div id="discussion" className="mb-6 rounded-xl bg-white p-4">
             <h2 className="text-xl font-extrabold">Écrire à Siminko Market</h2>
-            <p className="mb-2 text-sm">Si le vendeur n’est pas disponible, un assistant IA vous répond.</p>
+            <p className="mb-2 text-sm">Si le vendeur n’est pas disponible, un message automatique vous prévient et nous sommes alertés.</p>
             <Fil key={user.id} client={user.id} moi="client" />
           </div>
           <p className="mb-3"><Link to="/suivi" className="underline">Suivre ou ajouter une commande passée sans compte</Link></p>
