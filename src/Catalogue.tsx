@@ -28,6 +28,7 @@ export default function Catalogue() {
     normaliser(p.nom).includes(normaliser(q.trim())) &&
     (!cat || p.categorie === cat) &&
     (!dispo || !p.rupture))
+  if (!tri) liste.sort((a, b) => a.categorie.localeCompare(b.categorie) || a.id - b.id)
   if (tri) liste.sort((a, b) => Number(!a.prix) - Number(!b.prix) || (tri === 'asc' ? a.prix - b.prix : b.prix - a.prix))
 
   const pages = Math.max(1, Math.ceil(liste.length / 10))
