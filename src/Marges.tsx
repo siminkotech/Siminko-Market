@@ -19,7 +19,7 @@ export default function Marges() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-bold">Bénéfice des ventes payées</h2>
         <select aria-label="Période des marges" value={jours} onChange={e => setJours(Number(e.target.value))}>
-          {[7, 30, 90, 365].map(n => <option key={n} value={n}>{n} jours</option>)}
+          {[1, 7, 30, 90, 365].map(n => <option key={n} value={n}>{n === 1 ? 'Aujourd’hui' : `${n} jours`}</option>)}
         </select>
       </div>
       {erreur ? <p role="alert">Exécutez supabase/marges.sql dans Supabase, puis actualisez.</p> : !s ? <p>Calcul…</p> : (

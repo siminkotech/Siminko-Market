@@ -81,7 +81,7 @@ export function Cadre({ vue, aller, produits, children }: { vue: Vue; aller: (v:
           <button className="relative ml-auto" aria-label={`${nouvelles} nouvelles commandes`} onClick={() => va('commandes')}><Bell />{nouvelles > 0 && <span className="absolute -right-2 -top-2 rounded-full bg-[#EF4444] px-1.5 text-[10px] text-white">{nouvelles}</span>}</button>
           <span className="rounded-xl bg-[#F1F1FA] px-3 py-1 font-semibold max-sm:hidden">🇫🇷 FR</span>
           <label className="flex items-center gap-2 rounded-xl bg-[#F1F1FA] px-3 py-1 font-semibold"><CalendarDays size={16} /><span className="max-xl:hidden">{jour(depuis(jours - 1))} – {jour(depuis(0))}/{new Date().getFullYear()}</span>
-            <select aria-label="Période" value={jours} onChange={e => setJours(Number(e.target.value))} className="bg-transparent">{[7, 30, 90].map(n => <option key={n} value={n}>{n} jours</option>)}</select></label>
+            <select aria-label="Période" value={jours} onChange={e => setJours(Number(e.target.value))} className="bg-transparent">{[1, 7, 30, 90].map(n => <option key={n} value={n}>{n === 1 ? 'Aujourd’hui' : `${n} jours`}</option>)}</select></label>
           <button aria-label="Thème clair ou sombre" className="rounded-full bg-[#F1F1FA] p-1.5 text-[#F59E0B]" onClick={() => { localStorage.setItem('theme', sombre ? 'clair' : 'sombre'); setSombre(!sombre) }}>{sombre ? <Moon size={20} /> : <Sun size={20} />}</button>
         </header>
         <div className="min-h-0 flex-1 overflow-auto p-3">{children}</div>
@@ -141,8 +141,8 @@ export default function Tableau({ vue, produits, sources, aller }: { vue: Vue; p
   const dispo = produits.length ? Math.round((1 - rupture.length / produits.length) * 100) : 0
   const haut = Math.max(...courbe, 4)
   const compact = (n: number) => Intl.NumberFormat('fr-FR', { notation: 'compact' }).format(n)
-  const x = (i: number) => (i / (jours - 1)) * 100
-  const trace = courbe.map((m, i) => { const y = 100 - (m / haut) * 100; if (!i) return `M0,${y}`; const mx = (x(i - 1) + x(i)) / 2; return `C${mx},${100 - (courbe[i - 1] / haut) * 100} ${mx},${y} ${x(i)},${y}` }).join(' ')
+  const x = (i: number) => jours === 1 ? 50 : (i / (jours - 1)) * 100
+  const trace = jours === 1 ? `M0,${100 - (courbe[0] / haut) * 100} L100,${100 - (courbe[0] / haut) * 100}` : courbe.map((m, i) => { const y = 100 - (m / haut) * 100; if (!i) return `M0,${y}`; const mx = (x(i - 1) + x(i)) / 2; return `C${mx},${100 - (courbe[i - 1] / haut) * 100} ${mx},${y} ${x(i)},${y}` }).join(' ')
 
   const stats = [
     ['Chiffre d’affaires', `${nb(somme(periode))} ${devise}`, evol(somme(periode), somme(avant)), courbe, '#6C2BD9', Wallet],
@@ -155,7 +155,7 @@ export default function Tableau({ vue, produits, sources, aller }: { vue: Vue; p
 
   if (vue === 'ventes') {
     const lignes = periode.filter(payee).flatMap(c => c.lignes.map(l => { const src = sources?.[l.produit_id]; const marge = devise === 'GNF' && src && cout(src) ? (l.prix_unitaire - cout(src)) * l.quantite : null; return [jour(new Date(c.creee_le)), c.id, c.nom, produits.find(p => p.id === l.produit_id)?.nom ?? 'Supprimé', l.quantite, l.prix_unitaire, l.quantite * l.prix_unitaire, marge ?? '—'] }))
-    return <section className={carte}>{titre(`Ventes détaillées en ${devise}, ${jours} jours`)}
+    return <section className={carte}>{titre(`Ventes détaillées en ${devise}, ${jours === 1 ? 'aujourd’hui' : `${jours} jours`}`)}
       <select aria-label="Devise" value={devise} onChange={e => setDevise(e.target.value)} className="mb-2 rounded border p-1"><option>GNF</option><option>FCFA</option></select>
       <p className="montant mb-2">Total : {nb(somme(periode))} {devise} {devise === 'GNF' && `· Bénéfice estimé : ${nb(benefice)} GNF`}</p>
       <div className="overflow-x-auto"><table className="w-full whitespace-nowrap text-left"><thead><tr>{['Date', 'Commande', 'Client', 'Produit', 'Qté', 'Prix unitaire', 'Total', 'Marge'].map(t => <th key={t}>{t}</th>)}</tr></thead>

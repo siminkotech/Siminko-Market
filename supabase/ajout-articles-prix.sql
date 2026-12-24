@@ -40,7 +40,7 @@ update public.produits set tailles = case
 
 -- Prix au hasard, par pas de 5 000 GNF. Les prix déjà saisis sont conservés.
 update public.produits set prix_gnf = 200000 + floor(random() * 61)::int * 5000
-  where not archive and prix_gnf is null;
+  where not archive and (prix_gnf is null or (prix_gnf = 500 and photos::text like '%/catalogue/%'));
 
 update public.produits set rupture = false where not archive;
 commit;
