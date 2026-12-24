@@ -43,7 +43,7 @@ export default function EditeurCategories({ produits }: { produits: Produit[] })
         return (
           <form key={`${c.slug}-${c.nom}-${c.icone}`} className="flex flex-wrap items-center gap-2" onSubmit={e => { e.preventDefault(); void appliquer(supabase.from('categories').update(lire(e.currentTarget)).eq('slug', c.slug).select().single()) }}>
             {champs(c.nom, c.icone)}<span className="w-24">{n} produit(s)</span>
-            <button className={bouton}>Enregistrer</button>
+            <button className={bouton}>Enregistrer</button><button type="reset" className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-700">Annuler</button>
             <button type="button" className="text-red-700 underline" onClick={() => { if (n) setMessage('Déplacez d’abord les produits de cette catégorie.'); else if (window.confirm(`Supprimer « ${c.nom} » ?`)) void appliquer(supabase.from('categories').delete().eq('slug', c.slug).select().single()) }}>Supprimer</button>
           </form>
         )

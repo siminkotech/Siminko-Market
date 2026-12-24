@@ -1,10 +1,16 @@
 @import "tailwindcss";
 @theme {
-  --color-indigo: #6C2BD9; --color-night: #0A102F; --color-ink: #0A102F; --color-mist: #F8F9FD; --color-sun: #FFC233;
-  --font-sans: Figtree, system-ui, sans-serif; --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --color-indigo: #6B2BFF; --color-night: #071D49; --color-ink: #081F4D; --color-mist: #F8FAFD; --color-bleu: #2F80FF; --color-gris: #667085;
+  --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 20px; --shadow-sm: 0 4px 18px rgb(7 29 73 / .07); --color-sun: #FFC233;
+  --font-sans: Inter, system-ui, sans-serif; --font-display: Poppins, system-ui, sans-serif;
 }
 body { @apply bg-mist text-ink font-sans; }
-h1, h2 { @apply font-display; }
+h1, h2, h3, button, .btn { @apply font-display; }
+@layer components {
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .5rem 1.25rem; border-radius: 16px; font-weight: 600; transition: transform .15s, filter .15s; }
+.btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.btn-plein { background: linear-gradient(100deg, var(--color-bleu), var(--color-indigo)); color: #fff; }
+}
 :focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; }
 .sombre { filter: invert(.92) hue-rotate(180deg); }
 .sombre img { filter: invert(1) hue-rotate(180deg); }
@@ -12,9 +18,26 @@ h1, h2 { @apply font-display; }
 .admin button { cursor: pointer; transition: filter .2s; }
 .admin button:hover:enabled { filter: brightness(1.12); }
 .admin button:disabled { cursor: default; }
-.admin, .admin :is(input, select, textarea, button) { font-family: "Times New Roman", Times, serif; }
-.admin { font-size: 16px; }
-.admin :is(.text-xs, .text-sm, .text-\[10px\], .text-\[11px\], .text-\[13px\], kbd) { font-size: 15px; }
-.admin :is(h1, h2, h3, th) { font-family: "Times New Roman", Times, serif; font-weight: 700; }
-.admin h2 { font-size: 18px; }
+.admin, .admin :is(input, select, textarea, button) { font-family: Inter, system-ui, sans-serif; }
+html:has(.admin) { font-size: 14.5px; }
+.admin { font-size: 14px; }
+.admin :is(.text-xs, .text-sm, .text-\[10px\], .text-\[11px\], .text-\[13px\], kbd) { font-size: 13px; }
+.admin :is(h1, h2, h3, th) { font-family: Inter, system-ui, sans-serif; font-weight: 700; }
+.admin h2 { font-size: 16px; }
+@media (max-width: 767px) { .admin :is(input, select, textarea) { font-size: 16px; } }
 .admin .montant { font-weight: 900; -webkit-text-stroke: .4px currentColor; }
+/* Texte de la boutique un peu plus petit (pas l’administration). Les champs restent à 16px pour éviter le zoom automatique. */
+html:not(:has(.admin)) { font-size: 15px; }
+@media (max-width: 767px) {
+  html:not(:has(.admin)) { font-size: 14px; }
+  body:not(:has(.admin)) :is(input, select, textarea) { font-size: 16px; }
+  body:not(:has(.admin)) select[aria-label="Pays et devise"] { font-size: 13px; }
+}
+.defile { scrollbar-width: none; overscroll-behavior-x: contain; }
+.defile::-webkit-scrollbar { display: none; }
+a, button, summary, select { touch-action: manipulation; }
+@media (prefers-reduced-motion: no-preference) { .entree { animation: entree .2s ease-out; } }
+@keyframes entree { from { opacity: 0; } }
+.hero { background: linear-gradient(120deg, #fff 0%, #edf4ff 55%, #efe9ff 100%); }
+.lueur { position: absolute; width: 22rem; height: 22rem; border-radius: 50%; opacity: .18; pointer-events: none; background-image: none; -webkit-mask-image: radial-gradient(closest-side, #000, transparent); mask-image: radial-gradient(closest-side, #000, transparent); }
+@media (min-width: 768px) { .fondu { mask-image: linear-gradient(to right, transparent, #000 18%); } }

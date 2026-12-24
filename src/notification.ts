@@ -9,7 +9,7 @@ export async function fetchNotifie(entree: RequestInfo | URL, options?: RequestI
     n.id = 'notification'
     n.setAttribute('role', 'status')
     n.textContent = methode === 'DELETE' ? 'Supprimé ✓' : 'Enregistré ✓'
-    n.style.cssText = 'position:fixed;top:20px;right:20px;z-index:99;background:#10B981;color:#fff;padding:14px 22px;border-radius:12px;font:bold 18px "Times New Roman",serif;box-shadow:0 8px 24px #0003'
+    n.style.cssText = 'position:fixed;top:20px;right:20px;z-index:99;background:#10B981;color:#fff;padding:14px 22px;border-radius:12px;font:bold 18px Inter,system-ui,sans-serif;box-shadow:0 8px 24px #0003'
     document.body.append(n)
     setTimeout(() => n.remove(), 2000)
   }

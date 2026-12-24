@@ -65,9 +65,9 @@ export function Cadre({ vue, aller, produits, children }: { vue: Vue; aller: (v:
         <button onClick={() => supabase.auth.signOut()} className="mt-1 flex shrink-0 justify-center gap-2 border-t border-white/10 pt-1"><LogOut size={18} />Se déconnecter</button>
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <header className="flex h-[50px] shrink-0 items-center gap-4 border-b border-[#E8E7F3] bg-white px-6">
+        <header className="flex h-[50px] shrink-0 items-center gap-2 border-b border-[#E8E7F3] bg-white px-2 sm:gap-4 sm:px-6">
           <button className="lg:hidden" aria-label="Menu" onClick={() => setOuvert(true)}><Menu /></button>
-          <div className="relative max-w-[630px] flex-1">
+          <div className="relative min-w-0 max-w-[630px] flex-1">
             <Search size={18} className="absolute left-4 top-2 text-slate-500" />
             <input id="recherche" value={q} onChange={e => setQ(e.target.value)} placeholder="Rechercher une commande, un produit, un client..." className="w-full rounded-xl bg-[#F1F1FA] py-1.5 pl-11 pr-16" />
             <kbd className="absolute right-3 top-1 rounded bg-white px-2 text-xs max-sm:hidden">Ctrl + K</kbd>

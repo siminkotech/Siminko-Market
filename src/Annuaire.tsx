@@ -47,7 +47,7 @@ export default function Annuaire() {
       {[...liste, undefined].map(x => (
         <form key={x ? Object.values(x).join('|') : 'nouveau'} onSubmit={e => void enregistrer(e, x?.id)} className="flex flex-wrap gap-2">
           {CHAMPS.map(([c, label]) => <input key={c} name={c} aria-label={label} placeholder={label} required={c === 'nom'} defaultValue={x?.[c]} className="min-w-0 flex-1" />)}
-          <button className="rounded-lg bg-[#6C2BD9] px-4 py-2 font-semibold text-white">{x ? 'Enregistrer' : 'Ajouter'}</button>
+          <button className="rounded-lg bg-[#6C2BD9] px-4 py-2 font-semibold text-white">{x ? 'Enregistrer' : 'Ajouter'}</button><button type="reset" className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-700">Annuler</button>
           {x && <button type="button" className="text-red-700 underline" onClick={() => void supprimer(x)}>Supprimer</button>}
         </form>
       ))}

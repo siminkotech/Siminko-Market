@@ -22,6 +22,7 @@ export default function Statuts({ c, cles, apres }: { c: { id: number; statut: s
     <span className="flex flex-wrap items-center gap-2">
       {cles.map(k => <select key={k} aria-label={k} value={v[k]} onChange={e => setV({ ...v, [k]: e.target.value })}>{Object.entries(LISTES[k]).map(([code, nom]) => <option key={code} value={code}>{nom}</option>)}</select>)}
       <button type="button" disabled={!change || etat === '…'} onClick={enregistrer} className="rounded-lg bg-[#6C2BD9] px-4 py-2 font-bold text-white disabled:opacity-40">Enregistrer</button>
+      <button type="button" disabled={!change} onClick={() => { setV({ statut: c.statut, paiement: c.paiement }); setEtat('') }} className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold disabled:opacity-40">Annuler</button>
       {etat && <span role="alert">{etat}</span>}
     </span>
   )

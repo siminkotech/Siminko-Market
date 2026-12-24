@@ -24,12 +24,14 @@ const useChoix = () => useSyncExternalStore(f => { abonnes.add(f); return () => 
 export const usePays = useChoix
 export const argent = (n: number, devise: string) => `${n.toLocaleString('fr-FR')} ${devise}`
 
-// En Guinée, seuls les produits ayant un prix en GNF sont vendus.
+// Sans prix en GNF, un article est montré mais ne peut pas être commandé (prix 0).
 export function useBoutique() {
   const pays = usePays()
   const donnees = useProduits()
-  const liste = donnees.produits.map(p => ({ ...p, remise: p.ancienPrix && p.ancienPrix > p.prix ? Math.round((1 - p.prix / p.ancienPrix) * 100) : 0 }))
-  const produits = pays !== 'gn' ? liste :
-    liste.filter(p => p.prixGnf).map(p => ({ ...p, prix: p.prixGnf!, ancienPrix: undefined }))
+  const produits = donnees.produits.map(p => {
+    if (!p.prixGnf) return { ...p, prix: 0, ancienPrix: undefined, remise: 0, rupture: true }
+    if (pays === 'gn') return { ...p, prix: p.prixGnf, ancienPrix: undefined, remise: 0 }
+    return { ...p, remise: p.ancienPrix && p.ancienPrix > p.prix ? Math.round((1 - p.prix / p.ancienPrix) * 100) : 0 }
+  })
   return { ...donnees, produits }
 }

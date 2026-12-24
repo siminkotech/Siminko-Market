@@ -9,13 +9,16 @@ export const supabase = createClient(
   { global: { fetch: fetchNotifie } },
 )
 
+let memoire: Produit[] | null = null
+
 export function useProduits() {
-  const [produits, setProduits] = useState<Produit[]>([])
-  const [etat, setEtat] = useState('Chargement des produits…')
+  const [produits, setProduits] = useState<Produit[]>(memoire ?? [])
+  const [etat, setEtat] = useState(memoire ? '' : 'Chargement des produits…')
   const recharger = useCallback(async () => {
     const { data, error } = await supabase.from('produits').select('*').order('id')
     if (error) return setEtat('Impossible de charger les produits. Actualisez la page.')
-    setProduits(data.map(p => ({ ...p, ancienPrix: p.ancien_prix ?? undefined, prixGnf: p.prix_gnf ?? undefined })))
+    memoire = data.filter(p => !p.archive).map(p => ({ ...p, ancienPrix: p.ancien_prix ?? undefined, prixGnf: p.prix_gnf ?? undefined }))
+    setProduits(memoire!)
     setEtat('')
   }, [])
   useEffect(() => { void recharger() }, [recharger])

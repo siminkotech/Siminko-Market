@@ -85,7 +85,7 @@ function Contenu({ id }: { id?: string }) {
       <div className="space-y-3">
         <Link to={`/categorie/${p.categorie}`} className="text-sm underline">{categorie?.nom}</Link>
         <h1 className="text-3xl font-extrabold">{p.nom}</h1>
-        <p className="font-display text-3xl font-extrabold text-indigo">{argent(p.prix, devise)}</p>
+        <p className="font-display text-3xl font-extrabold text-indigo">{p.prix ? argent(p.prix, devise) : 'Prix bientôt disponible'}</p>
         {p.ancienPrix && <p className="text-ink/60 line-through">{argent(p.ancienPrix, devise)}</p>}
         {!p.rupture && <>
           <Choix nom="Taille" liste={tailles} valeur={taille} choisir={v => { setTaille(v); setManque('') }} />
@@ -93,7 +93,7 @@ function Contenu({ id }: { id?: string }) {
         </>}
         {manque && <p role="alert" className="font-semibold text-red-700">{manque}</p>}
         {p.rupture
-          ? <p className="font-semibold text-red-700">Rupture de stock</p>
+          ? <p className="font-semibold text-red-700">{p.prix ? 'Rupture de stock' : 'Pas encore disponible à la commande'}</p>
           : <div className="flex gap-2">
               <div className="flex items-center rounded-lg border border-ink/20 bg-white">
                 <button aria-label="Diminuer la quantité" className="px-4 py-3 text-xl" onClick={() => setNombre(Math.max(1, nombre - 1))}>−</button>

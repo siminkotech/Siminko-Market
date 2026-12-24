@@ -1,25 +1,30 @@
+import { lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './Layout'
 import { Accueil, Categorie } from './pages'
 import Catalogue from './Catalogue'
-import Admin from './Admin'
-import Panier from './Panier'
-import Paiement from './Paiement'
-import Fiche from './Fiche'
-import Suivi from './Suivi'
 import './index.css'
-import Compte from './Compte'
 import { Contact, Page, Promotions } from './Infos'
 import { chargerCategories } from './Categories'
+
+// Chargés seulement quand on ouvre la page : l’accueil arrive plus vite.
+const Admin = lazy(() => import('./Admin'))
+const Paiement = lazy(() => import('./Paiement'))
+const Compte = lazy(() => import('./Compte'))
+const Suivi = lazy(() => import('./Suivi'))
+const Panier = lazy(() => import('./Panier'))
+const Demande = lazy(() => import('./Demande'))
+const Fiche = lazy(() => import('./Fiche'))
 
 // Attend les catégories, 3 secondes au plus.
 void Promise.race([chargerCategories(), new Promise(ok => setTimeout(ok, 3000))]).finally(() => createRoot(document.getElementById('root')!).render(
   <BrowserRouter>
-    <Routes>
+    <Suspense fallback={<p role="status" className="p-8 text-center">Chargement…</p>}><Routes>
       <Route path="/admin" element={<Admin />} />
       <Route element={<Layout />}>
         <Route path="/" element={<Accueil />} />
+        <Route path="/demande" element={<Demande />} />
         <Route path="/suivi" element={<Suivi />} />
         <Route path="/panier" element={<Panier />} />
         <Route path="/paiement" element={<Paiement />} />
@@ -32,6 +37,6 @@ void Promise.race([chargerCategories(), new Promise(ok => setTimeout(ok, 3000))]
         <Route path="/info/:page" element={<Page />} />
         <Route path="*" element={<Categorie />} />
       </Route>
-    </Routes>
+    </Routes></Suspense>
   </BrowserRouter>,
 ))

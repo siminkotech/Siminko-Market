@@ -24,7 +24,7 @@ export default function ReglagesPaiement({ apres }: { apres: () => void }) {
           <input name={cle} defaultValue={reglages[cle]} inputMode="tel" className="block w-full rounded-lg border border-ink/20 bg-white px-3 py-2" />
         </label>
       ))}
-      <button className="rounded-lg bg-indigo px-4 py-2 font-semibold text-white">Enregistrer les réglages</button>
+      <button className="rounded-lg bg-indigo px-4 py-2 font-semibold text-white">Enregistrer les réglages</button><button type="reset" className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-700">Annuler</button>
       <p role="status">{message}</p>
     </form>
   )

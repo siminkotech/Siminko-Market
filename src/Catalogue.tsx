@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { categories } from './data'
 import Grille from './Grille'
@@ -14,7 +13,6 @@ export default function Catalogue() {
   const { slug } = useParams()
   const aller = useNavigate()
   const cat = slug ?? params.get('cat') ?? ''
-  const [max, setMax] = useState(24)
   const tri = params.get('tri') ?? ''
   const dispo = params.get('dispo') === '1'
   const changer = (cle: string, valeur: string) =>
@@ -22,6 +20,7 @@ export default function Catalogue() {
       const p = new URLSearchParams(avant)
       if (valeur) p.set(cle, valeur)
       else p.delete(cle)
+      p.delete('page')
       return p
     }, { replace: true })
 
@@ -29,7 +28,11 @@ export default function Catalogue() {
     normaliser(p.nom).includes(normaliser(q.trim())) &&
     (!cat || p.categorie === cat) &&
     (!dispo || !p.rupture))
-  if (tri) liste.sort((a, b) => (tri === 'asc' ? a.prix - b.prix : b.prix - a.prix))
+  if (tri) liste.sort((a, b) => Number(!a.prix) - Number(!b.prix) || (tri === 'asc' ? a.prix - b.prix : b.prix - a.prix))
+
+  const pages = Math.max(1, Math.ceil(liste.length / 10))
+  const page = Math.min(pages, Math.max(1, Number(params.get('page')) || 1))
+  const lienPage = (n: number) => { const p = new URLSearchParams(params); p.set('page', String(n)); return `?${p}` }
 
   return (
     <>
@@ -58,7 +61,10 @@ export default function Catalogue() {
         </label>
       </div>
       <p role="status" className="mb-3 text-sm">{etat || `${liste.length} produit${liste.length > 1 ? 's' : ''}`}</p>
-      {etat ? null : liste.length ? <><Grille liste={liste.slice(0, max)} />{liste.length > max && <button className="mx-auto mt-4 block rounded-full bg-indigo px-6 py-2 font-semibold text-white" onClick={() => setMax(max + 24)}>Voir plus de produits</button>}</> :
+      {etat ? null : liste.length ? <><Grille liste={liste.slice((page - 1) * 10, page * 10)} />
+        {pages > 1 && <nav aria-label="Pages" className="mt-5 flex flex-wrap justify-center gap-2">
+          {Array.from({ length: pages }, (_, i) => i + 1).map(n => <Link key={n} to={lienPage(n)} aria-current={n === page ? 'page' : undefined} className={`min-w-11 rounded-full px-4 py-2 text-center font-semibold ${n === page ? 'bg-indigo text-white' : 'bg-white'}`}>{n}</Link>)}
+        </nav>}</> :
         <p>Aucun produit trouvé. <button className="underline" onClick={() => setParams({})}>Effacer les filtres</button></p>}
       </div>
       </div>

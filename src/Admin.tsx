@@ -5,6 +5,8 @@ import { categories, fcfa, type Produit } from './data'
 import { supabase, useProduits } from './supabase'
 
 import Commandes from './Commandes'
+import Demandes from './Demandes'
+import EditeurSections from './accueil/EditeurSections'
 import { EditeurContenu } from './contenu'
 import Modules from './Modules'
 import { envoyerPhotos, supprimerPhotos, urlPhoto } from './photos'
@@ -140,12 +142,13 @@ function Gestion() {
           <input name="photos" type="file" multiple accept="image/jpeg,image/png,image/webp" className={`${champ} block w-full`} />
         </label>
         <button disabled={envoi} className="rounded-lg bg-indigo px-4 py-2 font-semibold text-white disabled:opacity-50">{envoi ? 'Enregistrement…' : edition ? 'Enregistrer' : 'Ajouter'}</button>
-        {edition && <button type="button" className="underline" onClick={() => editer(null)}>Annuler</button>}
+        <button type="button" className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold" onClick={() => editer(null)}>Annuler</button>
       </form>
       <ul className="divide-y divide-ink/10 rounded-lg bg-white">
         {liste.map(p => (
           <li key={p.id} className="flex items-center gap-3 p-3">
-            <span className="flex-1">{p.nom}<span className="montant block text-sm">{fcfa(p.prix)}{p.prixGnf ? `, ${p.prixGnf.toLocaleString('fr-FR')} GNF` : ', pas de prix GNF'}{p.rupture && ' (rupture)'}</span>
+            {p.photos?.[0] && <img src={urlPhoto(p.photos[0])} alt="" loading="lazy" className="h-14 w-14 rounded-lg object-contain" />}
+            <span className="flex-1">{p.nom}<span className="montant block text-sm">{p.prixGnf ? `${fcfa(p.prix)}, ${p.prixGnf.toLocaleString('fr-FR')} GNF` : 'Prix à saisir'}{p.rupture && ' (rupture)'}</span>
               {(p.tailles?.length || p.couleurs?.length) ? <span className="block text-sm">{options(p.tailles?.join(' / ') ?? '', p.couleurs?.join(' / ') ?? '')}</span> : null}
               {sources?.[p.id] && <span className="block text-sm">
                 <a href={sources[p.id].lien} target="_blank" rel="noreferrer" className="underline">{FOURNISSEURS[sources[p.id].fournisseur]}</a>
@@ -158,8 +161,8 @@ function Gestion() {
         ))}
       </ul>
       </div>
-      <div hidden={vue !== 'reglages'}><ReglagesPaiement apres={() => void recharger()} />{vue === 'reglages' && <EditeurContenu />}</div>
-      {vue === 'commandes' && <Commandes />}
+      <div hidden={vue !== 'reglages'}><ReglagesPaiement apres={() => void recharger()} />{vue === 'reglages' && <><EditeurSections /><EditeurContenu /></>}</div>
+      {vue === 'commandes' && <><Demandes /><Commandes /></>}
       <Modules vue={vue} produits={liste} sources={sources} recharger={recharger} />
       </main>
     </Cadre>
