@@ -120,3 +120,8 @@ Base existante : ne pas rejouer schema.sql. Base neuve : l'ordre complet des scr
 ## Étape : filtres à gauche et fenêtre d’achat
 - Filtres à gauche sur ordinateur (en haut sur téléphone). « Acheter » ouvre une fenêtre avec 3 vignettes (détails de la photo si l’article en a moins de 4), puis retour à la boutique après ajout.
 - Testé : affichage et clics dans un navigateur avec des données d’exemple. Non testé : npm run build (paquets indisponibles), vraie base, déploiement.
+
+## 24/12/2026 : nouveaux articles
+- 13 articles du propriétaire : supabase/nouveaux-articles.sql, photos public/catalogue/art-*. À exécuter une fois.
+- Anciens articles supprimés (ceux liés à une commande sont cachés). Anciennes photos et scripts « mode » retirés.
+- Prix 0 et indisponibles : à saisir dans /admin avec les tailles.
