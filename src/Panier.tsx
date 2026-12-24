@@ -24,15 +24,29 @@ export default function Panier() {
   const dispo = lignes.filter(l => !l.motif)
   const total = dispo.reduce((s, l) => s + l.p.prix * l.quantite, 0)
 
-  function continuer(e: FormEvent<HTMLFormElement>) {
+  const [envoi, setEnvoi] = useState(false)
+  const [erreur, setErreur] = useState('')
+
+  async function continuer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
     const champTexte = (cle: string) => String(f.get(cle)).trim()
-    enregistrerPaiement({
-      nom: champTexte('nom'), tel: champTexte('tel'), adresse: champTexte('adresse'), pays,
-      // Un client qui a déjà envoyé l'argent ne doit pas être invité à payer une seconde fois.
-      ...(paiement?.etape === 2 && paiement.pays === pays ? { etape: 2 as const, total: paiement.total } : { etape: 1 as const }),
+    const infosClient = { nom: champTexte('nom'), tel: champTexte('tel'), adresse: champTexte('adresse'), pays }
+    const articles = dispo.map(l => ({ produit_id: l.p.id, quantite: l.quantite, taille: l.taille, couleur: l.couleur }))
+    const signature = JSON.stringify([infosClient, articles])
+    const ancienne = paiement && paiement.etape < 3 ? paiement : null
+    // Même commande, ou argent déjà envoyé : on reprend, sans en créer une seconde.
+    if (ancienne && (ancienne.etape === 2 || ancienne.commande.signature === signature)) return aller('/paiement')
+    setEnvoi(true)
+    setErreur('')
+    const { data, error } = await supabase.rpc('creer_commande_attente', {
+      p_articles: articles, p_nom: infosClient.nom, p_telephone: infosClient.tel, p_adresse: infosClient.adresse, p_pays: pays,
     })
+    setEnvoi(false)
+    if (error || !data) return setErreur('La commande n’a pas été enregistrée. N’envoyez pas d’argent, réessayez dans un moment.')
+    if (ancienne) void supabase.rpc('annuler_attente', { p_id: ancienne.commande.id, p_jeton: ancienne.commande.jeton })
+    const lignesTexte = dispo.map(l => `${l.quantite} × ${l.p.nom}${l.taille || l.couleur ? ` (${options(l.taille, l.couleur)})` : ''}`)
+    enregistrerPaiement({ ...infosClient, etape: 1, commande: { id: data.id, jeton: data.jeton, total: data.total, signature, lignes: lignesTexte } })
     aller('/paiement')
   }
 
@@ -58,7 +72,7 @@ export default function Panier() {
           <button className="text-sm underline" onClick={() => changerQuantite(cle, 0)}>Retirer</button>
         </div>
       ))}
-      {dispo.length > 0 && !(paiement?.etape === 3 && paiement.echec) && (
+      {dispo.length > 0 && (
         <form onSubmit={continuer} className="space-y-2">
           <p className="text-xl font-semibold">Total : {argent(total, infos.devise)}</p>
           <h2 className="text-xl font-extrabold">Livraison</h2>
@@ -66,7 +80,8 @@ export default function Panier() {
           <input name="tel" type="tel" required pattern="\+?[0-9 ]{8,20}" title="Chiffres et espaces, avec + au début si besoin" aria-label="Téléphone" placeholder="Téléphone" autoComplete="tel" key={`tel-${profil.telephone ?? ''}`} defaultValue={paiement?.tel ?? profil.telephone} className={champ} />
           <textarea name="adresse" required minLength={5} maxLength={300} aria-label="Adresse de livraison" placeholder="Adresse de livraison" key={`adresse-${profil.adresse ?? ''}`} defaultValue={paiement?.adresse ?? profil.adresse} className={champ} />
           {!infos.numero && reglages.gn && <p role="alert">Le paiement n’est pas encore ouvert pour ce pays ({infos.nom}). Vous pouvez voir les prix ; pour payer maintenant, choisissez la Guinée.</p>}
-          <button disabled={!infos.numero} className="w-full rounded-lg bg-indigo px-4 py-3 font-semibold text-white disabled:opacity-50">Payer avec {infos.moyen}</button>
+          <p role="alert">{erreur}</p>
+          <button disabled={!infos.numero || envoi} className="w-full rounded-lg bg-indigo px-4 py-3 font-semibold text-white disabled:opacity-50">{envoi ? 'Enregistrement…' : `Payer avec ${infos.moyen}`}</button>
         </form>
       )}
     </div>

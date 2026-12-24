@@ -1,12 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { argent, PAYS, useBoutique, usePays } from './pays'
+import { argent, PAYS } from './pays'
 import { useReglages } from './reglagesStore'
-import { usePanier, viderPanier } from './panierStore'
+import { viderPanier } from './panierStore'
 import { enregistrerPaiement, usePaiement } from './paiementStore'
 import { supabase } from './supabase'
 import { garderDerniere } from './derniereCommande'
-import { lignesPanier, options } from './variantes'
 
 const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
 const COULEURS: Record<string, string> = { 'Orange Money': 'bg-[#ff7900]', Wave: 'bg-[#1dc8ff]' }
@@ -45,10 +44,7 @@ function Copiable({ nom, affiche, valeur }: { nom: string; affiche: string; vale
 
 export default function Paiement() {
   const paiement = usePaiement()
-  const { produits, etat } = useBoutique()
-  const pays = usePays()
   const reglages = useReglages()
-  const panier = usePanier()
   const [capture, setCapture] = useState<File | null>(null)
   const [apercu, setApercu] = useState('')
   const [erreur, setErreur] = useState('')
@@ -64,53 +60,58 @@ export default function Paiement() {
 
   if (!paiement) return <Navigate to="/panier" replace />
 
-  if (paiement.etape === 3) return (
-    <div className="mx-auto max-w-lg space-y-4">
-      <Etapes etape={3} />
-      <h1 className="text-3xl font-extrabold">{paiement.echec ? 'Envoyez-nous votre commande' : `${paiement.titre} enregistrée`}</h1>
-      <p role="status">{paiement.echec
-        ? 'Le site n’a pas pu enregistrer la commande. Ne refaites pas de dépôt : envoyez-la sur WhatsApp avec votre capture.'
-        : 'Votre capture est reçue. Nous vérifions le dépôt avant de préparer la livraison.'}</p>
-      <a className={bouton} href={paiement.lien} target="_blank" rel="noreferrer">Envoyer sur WhatsApp</a>
-      {!paiement.echec && <Link to="/suivi" className="block text-center font-semibold underline">Créer un compte pour suivre ma commande et écrire au vendeur</Link>}
-      <p className="text-sm">Le message est déjà rédigé. Vous pouvez aussi joindre la capture dans la conversation WhatsApp.</p>
-      <Link to="/" onClick={() => enregistrerPaiement(null)} className="block text-center underline">J’ai envoyé le message, retour à la boutique</Link>
-    </div>
-  )
-
+  const { commande } = paiement
   const moyen = PAYS[paiement.pays].moyen
   const devise = PAYS[paiement.pays].devise
   const numero = reglages[paiement.pays]
-  if (etat || !numero) return <p role="status" className="text-center">{etat || 'Chargement du paiement…'} <Link to="/panier" className="underline">Retour au panier</Link></p>
+  const total = commande.total
+  const titre = `Commande n° ${commande.id}`
+  const message = [
+    titre, ...commande.lignes,
+    `Total : ${argent(total, devise)}`,
+    `Nom : ${paiement.nom}`, `Téléphone : ${paiement.tel}`, `Adresse : ${paiement.adresse}`,
+    `Paiement : ${moyen}`,
+  ].join('\n')
+  const lien = `https://wa.me/${(reglages.whatsapp || numero || '').replace(/\D/g, '')}?text=${encodeURIComponent(message)}`
 
-  const dispo = lignesPanier(produits, panier).filter(l => !l.motif)
-  if (pays !== paiement.pays || !dispo.length) return <Navigate to="/panier" replace />
-  const total = dispo.reduce((s, l) => s + l.p.prix * l.quantite, 0)
+  if (paiement.etape === 3) return (
+    <div className="mx-auto max-w-lg space-y-4">
+      <Etapes etape={3} />
+      <h1 className="text-3xl font-extrabold">{paiement.titre} enregistrée</h1>
+      <p role="status">Votre capture est reçue. Nous vérifions le dépôt avant de préparer la livraison.</p>
+      <a className={bouton} href={paiement.lien} target="_blank" rel="noreferrer">Envoyer sur WhatsApp</a>
+      <Link to="/suivi" className="block text-center font-semibold underline">Créer un compte pour suivre ma commande et écrire au vendeur</Link>
+      <p className="text-sm">Le message est déjà rédigé. Vous pouvez aussi joindre la capture dans la conversation WhatsApp.</p>
+      <Link to="/" onClick={() => enregistrerPaiement(null)} className="block text-center underline">Retour à la boutique</Link>
+    </div>
+  )
+
+  if (!numero) return <p role="status" className="text-center">Chargement du paiement… <Link to="/panier" className="underline">Retour au panier</Link></p>
+
+  async function deposer() {
+    if (!paiement) return
+    setErreur('')
+    setEnvoi(true)
+    const { data, error } = await supabase.rpc('signaler_depot', { p_id: commande.id, p_jeton: commande.jeton })
+    setEnvoi(false)
+    // Même si l'envoi échoue, le client continue : sa commande est déjà enregistrée.
+    if (!error && data === false) return setErreur('Commande introuvable. Contactez-nous avant tout dépôt.')
+    enregistrerPaiement({ ...paiement, etape: 2 })
+  }
 
   async function valider(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (!paiement || !capture) return
     setEnvoi(true)
+    setErreur('')
     const chemin = `${crypto.randomUUID()}.${TYPES[capture.type]}`
-    const envoiImage = await supabase.storage.from('preuves').upload(chemin, capture)
-    const { data, error } = envoiImage.error ? { data: null, error: envoiImage.error } : await supabase.rpc('commander_avec_preuve', {
-      p_preuve: chemin,
-      p_articles: dispo.map(l => ({ produit_id: l.p.id, quantite: l.quantite, taille: l.taille, couleur: l.couleur })),
-      p_nom: paiement.nom, p_telephone: paiement.tel, p_adresse: paiement.adresse, p_pays: paiement.pays,
-    })
+    let error: unknown = (await supabase.storage.from('preuves').upload(chemin, capture)).error
+    if (!error) error = (await supabase.rpc('joindre_preuve', { p_id: commande.id, p_jeton: commande.jeton, p_preuve: chemin })).error
     setEnvoi(false)
-    // Le client a déjà payé : même en cas d'échec, il doit pouvoir nous envoyer sa commande.
-    const titre = error ? 'Commande non enregistrée sur le site' : `Commande n° ${data}`
-    const message = [
-      titre,
-      ...dispo.map(l => `${l.quantite} × ${l.p.nom}${l.taille || l.couleur ? ` (${options(l.taille, l.couleur)})` : ''}`),
-      `Total : ${argent(total, devise)}`,
-      `Nom : ${paiement.nom}`, `Téléphone : ${paiement.tel}`, `Adresse : ${paiement.adresse}`,
-      `Paiement : ${moyen}`,
-    ].join('\n')
-    const tel = (reglages.whatsapp || numero).replace(/\D/g, '')
-    enregistrerPaiement({ ...paiement, etape: 3, total, titre, echec: !!error, lien: `https://wa.me/${tel}?text=${encodeURIComponent(message)}` })
-    if (!error) { garderDerniere(Number(data), paiement.tel); viderPanier() }
+    if (error) return setErreur(`La capture n’est pas partie. Votre ${titre.toLowerCase()} reste enregistrée : réessayez ou envoyez la capture sur WhatsApp. Ne refaites pas de dépôt.`)
+    enregistrerPaiement({ ...paiement, etape: 3, titre, lien })
+    garderDerniere(commande.id, paiement.tel)
+    viderPanier()
   }
 
   function choisirCapture(fichier?: File) {
@@ -122,6 +123,7 @@ export default function Paiement() {
   return (
     <div className="mx-auto max-w-lg space-y-4">
       <Etapes etape={paiement.etape} />
+      <p className="font-semibold">{titre} enregistrée, en attente de votre paiement.</p>
       <section className="overflow-hidden rounded-2xl border border-ink/10 bg-white">
         <h1 className={`${COULEURS[moyen]} p-4 text-2xl font-extrabold text-ink`}>Paiement {moyen}</h1>
         <div className="divide-y-2 divide-dashed divide-ink/10">
@@ -134,14 +136,12 @@ export default function Paiement() {
         <>
           <p>Ouvrez {moyen} sur votre téléphone, envoyez le montant à ce numéro, puis faites une capture d’écran de la confirmation.</p>
           <p className="text-sm">Votre code secret se saisit uniquement dans {moyen}. Ce site ne vous le demandera jamais.</p>
-          <button type="button" className={bouton} onClick={() => enregistrerPaiement({ ...paiement, etape: 2, total })}>J’ai envoyé l’argent</button>
+          <button type="button" className={bouton} disabled={envoi} onClick={deposer}>J’ai envoyé l’argent</button>
+          <p role="alert">{erreur}</p>
           <Link to="/panier" className="block text-center underline">Modifier ma commande</Link>
         </>
       ) : (
         <form onSubmit={valider} className="space-y-3">
-          {paiement.total !== undefined && paiement.total !== total && (
-            <p role="alert" className="rounded-lg bg-sun/25 p-3">Le montant est passé de {argent(paiement.total, devise)} à {argent(total, devise)}. Contactez-nous avant tout nouveau dépôt.</p>
-          )}
           <label className="block cursor-pointer rounded-2xl border-2 border-dashed border-indigo/40 bg-white p-4 text-center focus-within:outline-3 focus-within:outline-sun">
             {apercu
               ? <img src={apercu} alt="Aperçu de votre capture" className="mx-auto mb-3 max-h-64 rounded-lg" />
@@ -152,6 +152,7 @@ export default function Paiement() {
           </label>
           <p role="alert">{erreur}</p>
           <button disabled={!capture || envoi} className={bouton}>{envoi ? 'Envoi en cours…' : 'Téléverser la capture'}</button>
+          <a className="block text-center underline" href={lien} target="_blank" rel="noreferrer">Envoyer ma commande sur WhatsApp</a>
           <button type="button" className="block w-full underline" onClick={() => enregistrerPaiement({ ...paiement, etape: 1 })}>Revoir le numéro et le montant</button>
         </form>
       )}
