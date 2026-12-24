@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import Messages from './Messages'
 import Tableau, { Cadre, type Vue } from './Tableau'
 import { categories, fcfa, type Produit } from './data'
 
@@ -163,6 +164,7 @@ function Gestion() {
       </div>
       <div hidden={vue !== 'reglages'}><ReglagesPaiement apres={() => void recharger()} />{vue === 'reglages' && <><EditeurSections /><EditeurContenu /></>}</div>
       {vue === 'commandes' && <><Demandes /><Commandes /></>}
+      {vue === 'messages' && <Messages />}
       <Modules vue={vue} produits={liste} sources={sources} recharger={recharger} />
       </main>
     </Cadre>

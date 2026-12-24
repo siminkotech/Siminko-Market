@@ -1,15 +1,15 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { Activity, BadgePercent, Bell, Box, CalendarDays, ChartColumn, ChartNoAxesCombined, Factory, Folder, House, LogOut, Menu, Moon, Package, Search, Settings, ShoppingBag, ShoppingBasket, ShoppingCart, Sun, Trophy, Truck, UserRound, Users, Wallet } from 'lucide-react'
+import { Activity, BadgePercent, Bell, Box, CalendarDays, ChartColumn, MessageCircle, ChartNoAxesCombined, Factory, Folder, House, LogOut, Menu, Moon, Package, Search, Settings, ShoppingBag, ShoppingBasket, ShoppingCart, Sun, Trophy, Truck, UserRound, Users, Wallet } from 'lucide-react'
 import type { Produit } from './data'
 import { urlPhoto } from './photos'
 import { cout, type Source } from './sources'
 import { supabase } from './supabase'
 
-export type Vue = 'tableau' | 'commandes' | 'produits' | 'reglages' | 'ventes' | 'paiements' | 'livraisons' | 'clients' | 'achats' | 'fournisseurs' | 'categories' | 'promotions' | 'utilisateurs'
+export type Vue = 'tableau' | 'commandes' | 'produits' | 'reglages' | 'ventes' | 'paiements' | 'livraisons' | 'clients' | 'achats' | 'fournisseurs' | 'categories' | 'promotions' | 'utilisateurs' | 'messages'
 type Cmd = { id: number; nom: string; telephone: string; total: number; devise: string; statut: string; paiement: string; creee_le: string; lignes: { produit_id: number; quantite: number; prix_unitaire: number }[] }
 
 // vue absente : module pas encore développé, affiché grisé.
-const MENU: [string, typeof House, Vue?][] = [['Tableau de bord', House, 'tableau'], ['Commandes', ShoppingCart, 'commandes'], ['Produits', Package, 'produits'], ['Fournisseurs', Factory, 'fournisseurs'], ['Achats fournisseurs', ShoppingBasket, 'achats'], ['Paiements', Wallet, 'paiements'], ['Marges & Bénéfices', ChartNoAxesCombined, 'ventes'], ['Catégories', Folder, 'categories'], ['Promotions', BadgePercent, 'promotions'], ['Clients', Users, 'clients'], ['Livraisons & Suivi', Truck, 'livraisons'], ['Rapports', ChartColumn, 'ventes'], ['Utilisateurs', UserRound, 'utilisateurs'], ['Paramètres', Settings, 'reglages']]
+const MENU: [string, typeof House, Vue?][] = [['Tableau de bord', House, 'tableau'], ['Commandes', ShoppingCart, 'commandes'], ['Messages', MessageCircle, 'messages'], ['Produits', Package, 'produits'], ['Fournisseurs', Factory, 'fournisseurs'], ['Achats fournisseurs', ShoppingBasket, 'achats'], ['Paiements', Wallet, 'paiements'], ['Marges & Bénéfices', ChartNoAxesCombined, 'ventes'], ['Catégories', Folder, 'categories'], ['Promotions', BadgePercent, 'promotions'], ['Clients', Users, 'clients'], ['Livraisons & Suivi', Truck, 'livraisons'], ['Rapports', ChartColumn, 'ventes'], ['Utilisateurs', UserRound, 'utilisateurs'], ['Paramètres', Settings, 'reglages']]
 const Periode = createContext(7)
 const NOM = 'Siminko Tech'
 // Toute la page est dessinée en 1672 × 941 (l’image de référence) puis mise à l’échelle de la fenêtre.

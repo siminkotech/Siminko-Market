@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from './supabase'
+import Fil from './Fil'
 
 type Commande = { id: number; total: number; devise: string; statut: string; paiement: string; creee_le: string; lignes: { quantite: number; produits: { nom: string } | null }[] }
 const STATUTS: Record<string, string> = { nouvelle: 'Nouvelle', payee: 'Payée', preparation: 'En préparation', expedition: 'Expédiée', livree: 'Livrée', annulee: 'Annulée' }
@@ -88,6 +89,12 @@ export default function Compte() {
       <p role="status" className="font-semibold">{message}</p>
       <div className="grid gap-6 md:grid-cols-[1fr_20rem] md:items-start">
         <section>
+          <div id="discussion" className="mb-6 rounded-xl bg-white p-4">
+            <h2 className="text-xl font-extrabold">Écrire à Siminko Market</h2>
+            <p className="mb-2 text-sm">Si le vendeur n’est pas disponible, un assistant IA vous répond.</p>
+            <Fil key={user.id} client={user.id} moi="client" />
+          </div>
+          <p className="mb-3"><Link to="/suivi" className="underline">Suivre ou ajouter une commande passée sans compte</Link></p>
           <h2 className="mb-2 text-xl font-extrabold">Mes commandes</h2>
           {commandes === null ? <p>Chargement…</p> : !commandes.length ? <p>Aucune commande avec ce compte. <Link to="/catalogue" className="underline">Voir la boutique</Link></p> :
             commandes.map(c => (

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useParams } from 'react-router-dom'
 import Grille from './Grille'
@@ -19,9 +20,7 @@ export function Page() {
 }
 
 export function Contact() {
-  const [numero, setNumero] = useState('')
-  useEffect(() => { void supabase.from('reglages').select('valeur').eq('cle', 'whatsapp').maybeSingle().then(({ data }) => setNumero(String(data?.valeur ?? '').replace(/\D/g, ''))) }, [])
-  return <><h1 className="mb-4 text-3xl font-extrabold">Contact</h1>{numero ? <a href={`https://wa.me/${numero}`} target="_blank" rel="noreferrer" className="inline-block rounded-full bg-indigo px-6 py-3 font-semibold text-white">Écrire sur WhatsApp</a> : <p>Le numéro de contact sera bientôt disponible.</p>}<div className="mt-4 rounded-2xl bg-night px-4 pb-4 pt-1 text-white empty:hidden"><Reseaux /></div></>
+  return <><h1 className="mb-4 text-3xl font-extrabold">Contact</h1><p className="mb-3">Connectez-vous à votre compte pour écrire au vendeur.</p><Link to="/compte#discussion" className="inline-block rounded-full bg-indigo px-6 py-3 font-semibold text-white">Écrire au vendeur</Link><div className="mt-4 rounded-2xl bg-night px-4 pb-4 pt-1 text-white empty:hidden"><Reseaux /></div></>
 }
 
 export function Promotions() {

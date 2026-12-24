@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { argent } from './pays'
-import { useReglages } from './reglagesStore'
 import { lireDerniere } from './derniereCommande'
 import { supabase } from './supabase'
 import { options } from './variantes'
@@ -43,7 +43,8 @@ export default function PageSuivi() {
   const [commande, setCommande] = useState<Suivi | null>(null)
   const [message, setMessage] = useState('')
   const [envoi, setEnvoi] = useState(false)
-  const whatsapp = useReglages().whatsapp?.replace(/\D/g, '')
+  const [connecte, setConnecte] = useState<boolean | null>(null)
+  useEffect(() => { void supabase.auth.getSession().then(({ data }) => setConnecte(!!data.session)) }, [])
 
   async function chercher(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -55,6 +56,15 @@ export default function PageSuivi() {
     if (!data) return setMessage('Aucune commande avec ce numéro et ce téléphone. Vérifiez les deux.')
     setCommande(data as Suivi)
   }
+
+  if (connecte === null) return <p role="status">Chargement…</p>
+  if (!connecte) return (
+    <div className="mx-auto max-w-lg space-y-4 text-center">
+      <h1 className="text-3xl font-extrabold">Suivre ma commande</h1>
+      <p>Créez un compte ou connectez-vous pour suivre votre commande et écrire au vendeur. Gardez votre numéro de commande.</p>
+      <Link to="/compte" className="block rounded-lg bg-indigo py-3 font-semibold text-white">Créer un compte ou me connecter</Link>
+    </div>
+  )
 
   return (
     <div className="mx-auto max-w-lg space-y-4">
@@ -70,7 +80,7 @@ export default function PageSuivi() {
       </form>
       <p role="status">{message}</p>
       {commande && <Resultat c={commande} />}
-      {whatsapp && <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" className="block text-center underline">Nous contacter sur WhatsApp</a>}
+      <Link to="/compte#discussion" className="block text-center underline">Écrire au vendeur</Link>
     </div>
   )
 }

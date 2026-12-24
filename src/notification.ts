@@ -3,7 +3,7 @@ export async function fetchNotifie(entree: RequestInfo | URL, options?: RequestI
   const reponse = await fetch(entree, options)
   const url = String(entree instanceof Request ? entree.url : entree)
   const methode = options?.method ?? 'GET'
-  if (reponse.ok && /\/rest\/v1\/(?!rpc\/)/.test(url) && ['POST', 'PATCH', 'DELETE'].includes(methode)) {
+  if (reponse.ok && /\/rest\/v1\/(?!rpc\/|messages)/.test(url) && ['POST', 'PATCH', 'DELETE'].includes(methode)) {
     document.getElementById('notification')?.remove()
     const n = document.createElement('div')
     n.id = 'notification'

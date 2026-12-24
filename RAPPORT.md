@@ -129,3 +129,9 @@ Base existante : ne pas rejouer schema.sql. Base neuve : l'ordre complet des scr
 ## 24/12/2026 : lot 2
 - supabase/ajout-articles-prix.sql : 11 articles, photos public/catalogue/lot2-*. Tous en stock.
 - Prix AU HASARD (200 000 à 500 000 GNF) et tailles par défaut : à vérifier avant toute vente.
+
+## 24/12/2026 : comptes, messagerie, assistant
+- Commande sans compte inchangée. Suivi et messages : compte obligatoire.
+- supabase/messagerie.sql, supabase/functions/assistant/index.ts, src/Fil.tsx, src/Messages.tsx.
+- Secrets de la fonction : ANTHROPIC_API_KEY, CALLMEBOT_PHONE, CALLMEBOT_APIKEY, SITE_URL. « Verify JWT » désactivé (vérifié dans le code).
+- Non testé en ligne : assistant et alerte WhatsApp.

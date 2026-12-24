@@ -72,7 +72,7 @@ export default function Paiement() {
         ? 'Le site n’a pas pu enregistrer la commande. Ne refaites pas de dépôt : envoyez-la sur WhatsApp avec votre capture.'
         : 'Votre capture est reçue. Nous vérifions le dépôt avant de préparer la livraison.'}</p>
       <a className={bouton} href={paiement.lien} target="_blank" rel="noreferrer">Envoyer sur WhatsApp</a>
-      {!paiement.echec && <Link to="/suivi" className="block text-center font-semibold underline">Suivre ma commande</Link>}
+      {!paiement.echec && <Link to="/suivi" className="block text-center font-semibold underline">Créer un compte pour suivre ma commande et écrire au vendeur</Link>}
       <p className="text-sm">Le message est déjà rédigé. Vous pouvez aussi joindre la capture dans la conversation WhatsApp.</p>
       <Link to="/" onClick={() => enregistrerPaiement(null)} className="block text-center underline">J’ai envoyé le message, retour à la boutique</Link>
     </div>
