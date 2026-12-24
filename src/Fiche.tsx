@@ -77,9 +77,9 @@ function Contenu({ id }: { id?: string }) {
     </nav>
     <article className="grid gap-5 md:grid-cols-2 md:gap-8">
       <div>
-        <div className="grid aspect-square place-items-center overflow-hidden rounded-2xl bg-white text-8xl">
+        <div className="relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-white text-8xl">
           {photos.length
-            ? <img src={urlPhoto(photos[choix] ?? photos[0])} alt={p.nom} className="h-full w-full object-contain" />
+            ? <img src={urlPhoto(photos[choix] ?? photos[0])} alt={p.nom} className="absolute inset-0 h-full w-full object-contain" />
             : <span aria-hidden>{categorie?.icone}</span>}
         </div>
         {photos.length > 1 && (
@@ -103,7 +103,10 @@ function Contenu({ id }: { id?: string }) {
         </>
         {manque && <p role="alert" className="font-semibold text-red-700">{manque}</p>}
         {p.rupture
-          ? <p className="font-semibold text-red-700">{p.prix ? 'Rupture de stock' : 'Pas encore disponible à la commande'}</p>
+          ? <div>
+              <button disabled className="w-full rounded-lg bg-indigo py-3 font-semibold text-white opacity-50">Ajouter au panier</button>
+              <p className="mt-2 font-semibold text-red-700">{p.prix ? 'Rupture de stock' : 'Pas encore disponible à la commande'}</p>
+            </div>
           : <div className="flex gap-2">
               <div className="flex items-center rounded-lg border border-ink/20 bg-white">
                 <button aria-label="Diminuer la quantité" className="px-4 py-3 text-xl" onClick={() => setNombre(Math.max(1, nombre - 1))}>−</button>

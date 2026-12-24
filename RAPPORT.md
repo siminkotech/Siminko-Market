@@ -111,3 +111,8 @@ Base existante : ne pas rejouer schema.sql. Base neuve : l'ordre complet des scr
 - Fichiers : src/Grille.tsx, src/Catalogue.tsx, src/Fiche.tsx. Supabase et Cloudflare non modifiés.
 - Testé : compilation ; boutique et fiche à 360 et 1280 px avec de faux articles ; taille obligatoire avant l'ajout au panier.
 - Non testé : vraie base, paiement, vrai téléphone.
+
+## 24/12/2026 : cartes alignées
+- Cadre photo identique (3:4, bords légèrement recadrés), titre sur 2 lignes, bouton Acheter ; prix affiché sur la fiche.
+- Fiche : photo contenue dans son cadre, bouton Ajouter au panier toujours visible (grisé si indisponible).
+- Testé : 5 vraies photos, faux prix, 360 et 1564 px. Non testé : vraie base, vrai téléphone.
