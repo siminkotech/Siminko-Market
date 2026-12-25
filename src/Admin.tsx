@@ -1,4 +1,4 @@
-import { jetonHumain } from './turnstile'
+import { useTurnstile } from './Turnstile'
 import { useEffect, useState, type FormEvent } from 'react'
 import Messages from './Messages'
 import Tableau, { Cadre, type Vue } from './Tableau'
@@ -175,6 +175,7 @@ function Gestion() {
 export default function Admin() {
   const [acces, setAcces] = useState<'attente' | 'anonyme' | 'refuse' | 'admin'>('attente')
   const [erreur, setErreur] = useState('')
+  const verif = useTurnstile()
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_e, session) => {
@@ -191,7 +192,8 @@ export default function Admin() {
   async function connexion(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
-    const { error } = await supabase.auth.signInWithPassword({ email: String(f.get('email')), password: String(f.get('mdp')), options: { captchaToken: await jetonHumain('compte') } })
+    const { error } = await supabase.auth.signInWithPassword({ email: String(f.get('email')), password: String(f.get('mdp')), options: { captchaToken: verif.jeton } })
+    verif.renouveler()
     setErreur(error ? 'Connexion refusée. Vérifiez l’e-mail et le mot de passe.' : '')
   }
 
@@ -203,7 +205,8 @@ export default function Admin() {
       <h1 className="text-2xl font-extrabold">Connexion administrateur</h1>
       <input name="email" type="email" required aria-label="E-mail" placeholder="E-mail" autoComplete="username" className={champ} />
       <input name="mdp" type="password" required aria-label="Mot de passe" placeholder="Mot de passe" autoComplete="current-password" className={champ} />
-      <button className="rounded-lg bg-indigo px-4 py-2 font-semibold text-white">Se connecter</button>
+      {verif.widget}
+      <button disabled={!verif.jeton} className="rounded-lg bg-indigo px-4 py-2 font-semibold text-white disabled:opacity-60">Se connecter</button>
       <p role="alert">{erreur}</p>
     </form>
   )

@@ -1,9 +1,9 @@
+import { useTurnstile } from './Turnstile'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import Fil from './Fil'
-import { jetonHumain } from './turnstile'
 
 type Commande = { id: number; total: number; devise: string; statut: string; paiement: string; creee_le: string; lignes: { quantite: number; produits: { nom: string } | null }[] }
 const STATUTS: Record<string, string> = { nouvelle: 'Nouvelle', payee: 'Payée', preparation: 'En préparation', expedition: 'Expédiée', livree: 'Livrée', annulee: 'Annulée' }
@@ -32,28 +32,32 @@ export default function Compte() {
       .then(({ data, error }) => { if (error) setMessage('Impossible de charger vos commandes.'); else setCommandes(data as unknown as Commande[]) })
   }, [id])
 
+  const verif = useTurnstile()
+
   async function envoyer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
     const email = texte(f, 'email'), password = String(f.get('mdp'))
     setOccupe(true)
     setMessage('')
-    const captchaToken = await jetonHumain('compte')
     if (mode === 'connexion') {
-      const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } })
+      const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken: verif.jeton } })
       if (error) setMessage('Connexion impossible. Vérifiez l’e-mail, le mot de passe et la confirmation de votre adresse.')
     } else {
-      const { data, error } = await supabase.auth.signUp({ email, password, options: { captchaToken, data: { nom: texte(f, 'nom'), telephone: texte(f, 'telephone') }, emailRedirectTo: `${location.origin}/compte` } })
+      const { data, error } = await supabase.auth.signUp({ email, password, options: { captchaToken: verif.jeton, data: { nom: texte(f, 'nom'), telephone: texte(f, 'telephone') }, emailRedirectTo: `${location.origin}/compte` } })
       if (error) setMessage('Inscription impossible. Vérifiez vos informations ou réessayez plus tard.')
       else if (!data.session) setMessage('Consultez votre e-mail pour confirmer votre compte.')
     }
+    verif.renouveler()
     setOccupe(false)
   }
 
   async function oublie(form: HTMLFormElement | null) {
     const email = form ? texte(new FormData(form), 'email') : ''
     if (!email) return setMessage('Saisissez d’abord votre e-mail.')
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/compte`, captchaToken: await jetonHumain('compte') })
+    if (!verif.jeton) return setMessage('Terminez la vérification anti-robot, puis réessayez.')
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/compte`, captchaToken: verif.jeton })
+    verif.renouveler()
     setMessage(error ? 'Envoi impossible pour le moment.' : 'Si ce compte existe, un e-mail vient d’être envoyé.')
   }
 
@@ -76,7 +80,8 @@ export default function Compte() {
         </>}
         <label className="block">E-mail<input name="email" type="email" required autoComplete="email" className={champ} /></label>
         <label className="block">Mot de passe<input name="mdp" type="password" required minLength={8} autoComplete={mode === 'connexion' ? 'current-password' : 'new-password'} className={champ} /></label>
-        <button disabled={occupe} className={bouton}>{mode === 'connexion' ? 'Se connecter' : 'Créer mon compte'}</button>
+        {verif.widget}
+        <button disabled={occupe || !verif.jeton} className={bouton}>{mode === 'connexion' ? 'Se connecter' : 'Créer mon compte'}</button>
         {mode === 'connexion' && <button type="button" className="block underline" onClick={e => void oublie(e.currentTarget.form)}>Mot de passe oublié</button>}
       </form>
       <p role="status" className="mt-3 font-semibold">{message}</p>

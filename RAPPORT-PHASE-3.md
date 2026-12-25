@@ -1,42 +1,33 @@
 # Siminko Market : phase 3, anti-abus (25/12/2026)
 
-## Vérification de la phase 2
-Compilation réussie ; tous les scripts passent sur une base locale simulée ; parcours commande puis capture réussi dans Chromium.
-Deux remarques : a-executer-phase-2.sql contient deux fois le même bloc (sans effet) ; les fonctions de la phase 2 étaient appelables directement par tous (fermé par la phase 3).
-
 ## Fait
-- Serveur Cloudflare (worker/index.ts) : seule entrée des visiteurs pour commandes, capture, demandes de prix et newsletter.
-- Turnstile sur ces formulaires (vérifié par le serveur) et sur connexion, inscription, mot de passe oublié (vérifié par Supabase).
-- Limites (par heure / par 24 h) : commandes 10/30 par visiteur et 5/15 par téléphone ; demandes 5/20 et 3/10 ; newsletter 5/20 par visiteur.
-- Limite globale de 30 commandes par heure supprimée.
-- Capture : commande existante avec son jeton, un fichier, 5 Mo, type lu dans le fichier. Plus de dépôt libre.
-- Ménage chaque nuit des captures orphelines. Les captures antérieures à l'installation et celles des commandes supprimées sont gardées.
-- Droits d'écriture directs retirés (correctif-06).
+- worker/index.ts : seule entrée des visiteurs pour commandes, dépôt, capture, annulation, demandes de prix et newsletter.
+- Turnstile vérifié par le serveur (commande, demande, newsletter) et par Supabase (inscription, connexion, mot de passe oublié, /admin).
+- Limites : commandes 20/h par adresse et 5/h par téléphone ; demandes 10/h et 5/jour ; newsletter 10/h. Plus de limite globale.
+- Capture : commande existante et jeton exigés, un fichier par commande, 5 Mo, type lu dans le fichier. Nettoyage chaque nuit.
+- SQL : correctif-05 (ajouts), correctif-06 (fermeture), correctif-07 (retour arrière).
 
 ## Testé
-npm run build ; wrangler deploy --dry-run ; 41 essais d'attaque (serveur + PostgreSQL + PostgREST ; Turnstile, stockage et comptes simulés) ; retour arrière SQL ; dans Chromium : commande, capture, newsletter, demande de prix.
+- npm run build : réussi (avertissement : fichier principal de 540 Ko).
+- Fonction serveur + SQL sur un PostgreSQL 16 local avec un Supabase imité, 16 tests réussis : commande, robot refusé, dépôt, capture, annulation, demande de prix, newsletter en double, limite de 5 commandes par heure et par téléphone, nettoyage, écritures directes refusées après le correctif 06, retour arrière puis nouvelle fermeture.
+- Aucun défaut trouvé dans le code du site.
 
 ## Non testé
-Vrai Turnstile, vraie base, vrai stockage, déploiement, tâche de nuit chez Cloudflare, connexion et inscription avec Captcha, /admin, téléphone réel, script PowerShell, wrangler rollback.
+Vrai Supabase (ordre réel des anciens SQL inconnu), vrai stockage, navigateur, widget Turnstile, déploiement, script PowerShell.
 
-## Vos actions, dans cet ordre
-1. Supabase > SQL Editor : a-executer-phase-2.sql (si pas encore fait), puis correctif-05-anti-abus.sql.
-2. Cloudflare > Turnstile > Add widget, mode Managed, avec l'adresse de votre boutique. Vous obtenez une clé de site (publique) et une clé secrète.
-3. Dans le fichier .env.local du projet, ajoutez : VITE_TURNSTILE_SITE_KEY=votre_cle_de_site
-4. Lancez le script PowerShell. Il demande la clé secrète Supabase (Project Settings > API Keys : secret, ou service_role) et la clé secrète Turnstile. Ne les écrivez dans aucun fichier. Les commandes ne passent qu'après cette saisie.
-5. Faites une commande d'essai.
-6. Supabase > Authentication > Attack Protection : activez Captcha, fournisseur Turnstile, avec la clé secrète. Testez la connexion à /admin.
-7. SQL Editor : correctif-06-fermer-acces-directs.sql. Il remplace le correctif-03.
+## Mise en ligne (dans cet ordre)
+1. Cloudflare > Turnstile : vérifier que le domaine siminko-market.santeviatunis216.workers.dev est autorisé pour la clé.
+2. Supabase > SQL Editor : supabase/correctif-05-fonction-serveur.sql
+3. Lancer deployer-phase-3.ps1 (il demande les secrets la première fois). Les commandes échouent entre le déploiement et la saisie des secrets.
+4. Passer une commande d'essai avec capture, une demande de prix, une inscription newsletter.
+5. Si tout passe : supabase/correctif-06-fermer-ecritures-directes.sql. Avant cette étape, les écritures directes restent ouvertes.
+6. Supabase > Authentication > Attack Protection : activer CAPTCHA, fournisseur Turnstile, coller la clé secrète. Puis essayer la connexion /admin.
 
-Ne relancez plus les anciens scripts (preuve, mise-a-jour-admin, demandes, variantes, phase 2) : ils rouvriraient les accès. En cas de doute, relancez correctif-06.
+## Retour arrière
+Désactiver le CAPTCHA dans Supabase, exécuter correctif-07, puis redéployer la version précédente (git revert, npm run build, npx wrangler deploy).
 
-## Revenir en arrière
-retour-arriere-phase-3.sql, désactiver le Captcha dans Supabase, puis `npx wrangler rollback`.
-
-## À savoir
-- En Guinée ou au Sénégal, plusieurs clients mobiles peuvent partager la même adresse IP. Si de vrais clients voient « Trop d'essais », il faudra relever les limites.
-- Quelqu'un qui connaît votre numéro de client peut épuiser son quota pendant une heure.
-- Messagerie et avis restent écrits directement par les comptes connectés (inscription désormais protégée). Le suivi est traité en phase 4.
-- La politique de confidentialité devra mentionner Turnstile (phase 7).
-- Anciennes captures sans commande (à regarder, ce sont peut-être des paiements) :
-  select name, created_at from storage.objects o where bucket_id='preuves' and not exists (select 1 from public.commandes c where c.preuve=o.name);
+## Attention
+- Ne jamais relancer les anciens fichiers SQL : ils peuvent rouvrir des droits ou remettre la limite globale.
+- Quelqu'un qui connaît un numéro peut bloquer ses commandes pendant une heure en faisant 5 essais.
+- Phase 7 : mentionner Turnstile dans la politique de confidentialité.
+- Si le correctif 05 signale une table ou une fonction absente, rien n'est modifié : envoyer le message d'erreur exact.

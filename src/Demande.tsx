@@ -1,6 +1,6 @@
+import { api } from './api'
+import { useTurnstile } from './Turnstile'
 import { useState, type FormEvent } from 'react'
-import { api, TROP } from './api'
-import { jetonHumain } from './turnstile'
 import { useContenu } from './contenu'
 
 const champ = 'mt-1 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3'
@@ -8,13 +8,15 @@ const champ = 'mt-1 block w-full rounded-xl border border-slate-300 bg-white px-
 export default function Demande() {
   const { contenu } = useContenu()
   const [etat, setEtat] = useState('')
+  const verif = useTurnstile()
   async function envoyer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = e.currentTarget
     const d = Object.fromEntries(new FormData(form)) as Record<string, string>
     setEtat('Envoi…')
-    const { data, statut } = await api('demande', { ...d, lien: d.lien.trim(), quantite: Number(d.quantite), humain: await jetonHumain('demande') })
-    if (!data) return setEtat(statut === 429 ? TROP : 'La demande n’a pas été envoyée. Vérifiez les champs et réessayez.')
+    const { data } = await api('demande', { ...d, turnstile: verif.jeton })
+    verif.renouveler()
+    if (!data) return setEtat('La demande n’a pas été envoyée. Vérifiez les champs et réessayez.')
     form.reset()
     setEtat('Demande reçue. Nous vous répondrons avec un prix sur votre numéro.')
   }
@@ -29,7 +31,8 @@ export default function Demande() {
         <label>Votre nom<input name="nom" required minLength={2} maxLength={80} autoComplete="name" className={champ} /></label>
         <label>Téléphone WhatsApp, avec l’indicatif<input name="telephone" type="tel" required minLength={8} maxLength={20} placeholder="+224…" autoComplete="tel" className={champ} /></label>
         <label>Pays<select name="pays" className={champ}><option>Guinée</option><option>Sénégal</option><option>Côte d’Ivoire</option><option>Autre</option></select></label>
-        <button disabled={etat === 'Envoi…'} className="rounded-full bg-indigo py-3 text-lg font-extrabold text-white">Demander un prix</button>
+        {verif.widget}
+        <button disabled={etat === 'Envoi…' || !verif.jeton} className="rounded-full bg-indigo py-3 text-lg font-extrabold text-white">Demander un prix</button>
         <p role="status">{etat}</p>
       </form>
       {contenu.whatsappLien.startsWith('https://') && <a href={contenu.whatsappLien} target="_blank" rel="noreferrer" className="font-bold text-indigo underline">Envoyer une photo par WhatsApp</a>}

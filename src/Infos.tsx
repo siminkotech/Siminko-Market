@@ -1,5 +1,5 @@
-import { api, TROP } from './api'
-import { jetonHumain } from './turnstile'
+import { api } from './api'
+import { useTurnstile } from './Turnstile'
 import { Link } from 'react-router-dom'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useParams } from 'react-router-dom'
@@ -32,22 +32,24 @@ export function Promotions() {
 
 export function Abonnement() {
   const [message, setMessage] = useState('')
+  const [actif, setActif] = useState(false)
   const { contenu } = useContenu()
+  const verif = useTurnstile()
   async function envoyer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = e.currentTarget
-    const email = String(new FormData(form).get('email')).trim().toLowerCase()
-    setMessage('Envoi…')
-    const { data, statut } = await api('newsletter', { email, humain: await jetonHumain('newsletter') })
-    if (!data) return setMessage(statut === 429 ? TROP : 'Inscription impossible pour le moment.')
+    const { data } = await api('newsletter', { email: String(new FormData(form).get('email')), turnstile: verif.jeton })
+    verif.renouveler()
+    if (!data) return setMessage('Inscription impossible pour le moment.')
     form.reset()
     setMessage('Inscription enregistrée.')
   }
   return (
     <form onSubmit={envoyer} className="mx-3 my-4 flex max-w-6xl flex-wrap items-center justify-center gap-2 rounded-3xl bg-gradient-to-r from-bleu to-indigo p-4 text-white md:mx-4 md:my-6 md:gap-3 md:p-6 xl:mx-auto">
       <b className="text-lg">{contenu.abonnement}</b>
-      <input name="email" type="email" required aria-label="Adresse e-mail" placeholder="Votre adresse e-mail" className="min-h-11 w-full max-w-sm rounded-2xl bg-white px-4 py-2 text-ink" />
-      <button className="btn bg-night">S’abonner</button>
+      <input onFocus={() => setActif(true)} name="email" type="email" required aria-label="Adresse e-mail" placeholder="Votre adresse e-mail" className="min-h-11 w-full max-w-sm rounded-2xl bg-white px-4 py-2 text-ink" />
+      <button disabled={!verif.jeton} className="btn bg-night disabled:opacity-60">S’abonner</button>
+      {actif && <div className="flex w-full justify-center">{verif.widget}</div>}
       <p role="status">{message}</p>
     </form>
   )

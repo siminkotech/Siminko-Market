@@ -1,13 +1,13 @@
+import { api } from './api'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { argent, PAYS } from './pays'
 import { useReglages } from './reglagesStore'
 import { viderPanier } from './panierStore'
 import { enregistrerPaiement, usePaiement } from './paiementStore'
-import { api } from './api'
 import { garderDerniere } from './derniereCommande'
 
-const TYPES = ['image/jpeg', 'image/png', 'image/webp']
+const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
 const COULEURS: Record<string, string> = { 'Orange Money': 'bg-[#ff7900]', Wave: 'bg-[#1dc8ff]' }
 const bouton = 'block w-full rounded-lg bg-indigo px-4 py-3 text-center font-semibold text-white disabled:opacity-50'
 
@@ -95,7 +95,7 @@ export default function Paiement() {
     const { data } = await api('depot', { id: commande.id, jeton: commande.jeton })
     setEnvoi(false)
     // Même si l'envoi échoue, le client continue : sa commande est déjà enregistrée.
-    if (data?.ok === false) return setErreur('Commande introuvable. Contactez-nous avant tout dépôt.')
+    if (data === false) return setErreur('Commande introuvable. Contactez-nous avant tout dépôt.')
     enregistrerPaiement({ ...paiement, etape: 2 })
   }
 
@@ -104,16 +104,20 @@ export default function Paiement() {
     if (!paiement || !capture) return
     setEnvoi(true)
     setErreur('')
-    const { data } = await api('preuve', capture, { 'X-Commande': String(commande.id), 'X-Jeton': commande.jeton })
+    const envoiCapture = new FormData()
+    envoiCapture.set('id', String(commande.id))
+    envoiCapture.set('jeton', commande.jeton)
+    envoiCapture.set('capture', capture)
+    const error = !(await api('preuve', envoiCapture)).data
     setEnvoi(false)
-    if (!data) return setErreur(`La capture n’est pas partie. Votre ${titre.toLowerCase()} reste enregistrée : réessayez ou envoyez la capture sur WhatsApp. Ne refaites pas de dépôt.`)
+    if (error) return setErreur(`La capture n’est pas partie. Votre ${titre.toLowerCase()} reste enregistrée : réessayez ou envoyez la capture sur WhatsApp. Ne refaites pas de dépôt.`)
     enregistrerPaiement({ ...paiement, etape: 3, titre, lien })
     garderDerniere(commande.id, paiement.tel)
     viderPanier()
   }
 
   function choisirCapture(fichier?: File) {
-    const valide = fichier && TYPES.includes(fichier.type) && fichier.size <= 5 * 1024 * 1024
+    const valide = fichier && TYPES[fichier.type] && fichier.size <= 5 * 1024 * 1024
     setErreur(fichier && !valide ? 'Choisissez une image JPG, PNG ou WebP de 5 Mo maximum.' : '')
     setCapture(valide ? fichier : null)
   }

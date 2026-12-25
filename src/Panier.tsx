@@ -1,7 +1,7 @@
+import { api } from './api'
+import { useTurnstile } from './Turnstile'
 import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from './supabase'
-import { api, TROP } from './api'
-import { jetonHumain } from './turnstile'
 import { Link, useNavigate } from 'react-router-dom'
 import { argent, PAYS, useBoutique, usePays } from './pays'
 import { useReglages } from './reglagesStore'
@@ -27,6 +27,7 @@ export default function Panier() {
   const total = dispo.reduce((s, l) => s + l.p.prix * l.quantite, 0)
 
   const [envoi, setEnvoi] = useState(false)
+  const verif = useTurnstile()
   const [erreur, setErreur] = useState('')
 
   async function continuer(e: FormEvent<HTMLFormElement>) {
@@ -39,13 +40,13 @@ export default function Panier() {
     const ancienne = paiement && paiement.etape < 3 ? paiement : null
     // Même commande, ou argent déjà envoyé : on reprend, sans en créer une seconde.
     if (ancienne && (ancienne.etape === 2 || ancienne.commande.signature === signature)) return aller('/paiement')
+    if (!verif.jeton) return setErreur('Terminez la vérification anti-robot, puis réessayez.')
     setEnvoi(true)
     setErreur('')
-    const { data, statut } = await api<{ id: number; jeton: string; total: number }>('commande', { articles, ...infosClient, humain: await jetonHumain('commande') })
+    const { data, statut } = await api<{ id: number; jeton: string; total: number }>('commande', { ...infosClient, articles, turnstile: verif.jeton })
     setEnvoi(false)
-    if (!data) return setErreur(statut === 429 ? `${TROP} N’envoyez pas d’argent.`
-      : statut === 403 ? 'La vérification anti-robot a échoué. N’envoyez pas d’argent, actualisez la page et réessayez.'
-      : 'La commande n’a pas été enregistrée. N’envoyez pas d’argent, réessayez dans un moment.')
+    verif.renouveler()
+    if (!data) return setErreur(statut === 429 ? 'Trop d’essais en peu de temps. N’envoyez pas d’argent, réessayez dans une heure.' : 'La commande n’a pas été enregistrée. N’envoyez pas d’argent, réessayez dans un moment.')
     if (ancienne) void api('annuler', { id: ancienne.commande.id, jeton: ancienne.commande.jeton })
     const lignesTexte = dispo.map(l => `${l.quantite} × ${l.p.nom}${l.taille || l.couleur ? ` (${options(l.taille, l.couleur)})` : ''}`)
     enregistrerPaiement({ ...infosClient, etape: 1, commande: { id: data.id, jeton: data.jeton, total: data.total, signature, lignes: lignesTexte } })
@@ -83,7 +84,8 @@ export default function Panier() {
           <textarea name="adresse" required minLength={5} maxLength={300} aria-label="Adresse de livraison" placeholder="Adresse de livraison" key={`adresse-${profil.adresse ?? ''}`} defaultValue={paiement?.adresse ?? profil.adresse} className={champ} />
           {!infos.numero && reglages.gn && <p role="alert">Le paiement n’est pas encore ouvert pour ce pays ({infos.nom}). Vous pouvez voir les prix ; pour payer maintenant, choisissez la Guinée.</p>}
           <p role="alert">{erreur}</p>
-          <button disabled={!infos.numero || envoi} className="w-full rounded-lg bg-indigo px-4 py-3 font-semibold text-white disabled:opacity-50">{envoi ? 'Enregistrement…' : `Payer avec ${infos.moyen}`}</button>
+          {verif.widget}
+          <button disabled={!infos.numero || envoi || (!verif.jeton && !paiement)} className="w-full rounded-lg bg-indigo px-4 py-3 font-semibold text-white disabled:opacity-50">{envoi ? 'Enregistrement…' : `Payer avec ${infos.moyen}`}</button>
         </form>
       )}
     </div>
