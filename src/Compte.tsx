@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import Fil from './Fil'
+import { jetonHumain } from './turnstile'
 
 type Commande = { id: number; total: number; devise: string; statut: string; paiement: string; creee_le: string; lignes: { quantite: number; produits: { nom: string } | null }[] }
 const STATUTS: Record<string, string> = { nouvelle: 'Nouvelle', payee: 'Payée', preparation: 'En préparation', expedition: 'Expédiée', livree: 'Livrée', annulee: 'Annulée' }
@@ -37,11 +38,12 @@ export default function Compte() {
     const email = texte(f, 'email'), password = String(f.get('mdp'))
     setOccupe(true)
     setMessage('')
+    const captchaToken = await jetonHumain('compte')
     if (mode === 'connexion') {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } })
       if (error) setMessage('Connexion impossible. Vérifiez l’e-mail, le mot de passe et la confirmation de votre adresse.')
     } else {
-      const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { nom: texte(f, 'nom'), telephone: texte(f, 'telephone') }, emailRedirectTo: `${location.origin}/compte` } })
+      const { data, error } = await supabase.auth.signUp({ email, password, options: { captchaToken, data: { nom: texte(f, 'nom'), telephone: texte(f, 'telephone') }, emailRedirectTo: `${location.origin}/compte` } })
       if (error) setMessage('Inscription impossible. Vérifiez vos informations ou réessayez plus tard.')
       else if (!data.session) setMessage('Consultez votre e-mail pour confirmer votre compte.')
     }
@@ -51,7 +53,7 @@ export default function Compte() {
   async function oublie(form: HTMLFormElement | null) {
     const email = form ? texte(new FormData(form), 'email') : ''
     if (!email) return setMessage('Saisissez d’abord votre e-mail.')
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/compte` })
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/compte`, captchaToken: await jetonHumain('compte') })
     setMessage(error ? 'Envoi impossible pour le moment.' : 'Si ce compte existe, un e-mail vient d’être envoyé.')
   }
 

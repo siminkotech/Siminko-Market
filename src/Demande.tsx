@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { supabase } from './supabase'
+import { api, TROP } from './api'
+import { jetonHumain } from './turnstile'
 import { useContenu } from './contenu'
 
 const champ = 'mt-1 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3'
@@ -12,8 +13,8 @@ export default function Demande() {
     const form = e.currentTarget
     const d = Object.fromEntries(new FormData(form)) as Record<string, string>
     setEtat('Envoi…')
-    const { error } = await supabase.from('demandes').insert({ ...d, lien: d.lien.trim(), quantite: Number(d.quantite) })
-    if (error) return setEtat('La demande n’a pas été envoyée. Vérifiez les champs et réessayez.')
+    const { data, statut } = await api('demande', { ...d, lien: d.lien.trim(), quantite: Number(d.quantite), humain: await jetonHumain('demande') })
+    if (!data) return setEtat(statut === 429 ? TROP : 'La demande n’a pas été envoyée. Vérifiez les champs et réessayez.')
     form.reset()
     setEtat('Demande reçue. Nous vous répondrons avec un prix sur votre numéro.')
   }

@@ -1,3 +1,4 @@
+import { jetonHumain } from './turnstile'
 import { useEffect, useState, type FormEvent } from 'react'
 import Messages from './Messages'
 import Tableau, { Cadre, type Vue } from './Tableau'
@@ -190,7 +191,7 @@ export default function Admin() {
   async function connexion(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
-    const { error } = await supabase.auth.signInWithPassword({ email: String(f.get('email')), password: String(f.get('mdp')) })
+    const { error } = await supabase.auth.signInWithPassword({ email: String(f.get('email')), password: String(f.get('mdp')), options: { captchaToken: await jetonHumain('compte') } })
     setErreur(error ? 'Connexion refusée. Vérifiez l’e-mail et le mot de passe.' : '')
   }
 

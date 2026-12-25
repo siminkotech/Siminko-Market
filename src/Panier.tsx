@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from './supabase'
+import { api, TROP } from './api'
+import { jetonHumain } from './turnstile'
 import { Link, useNavigate } from 'react-router-dom'
 import { argent, PAYS, useBoutique, usePays } from './pays'
 import { useReglages } from './reglagesStore'
@@ -39,12 +41,12 @@ export default function Panier() {
     if (ancienne && (ancienne.etape === 2 || ancienne.commande.signature === signature)) return aller('/paiement')
     setEnvoi(true)
     setErreur('')
-    const { data, error } = await supabase.rpc('creer_commande_attente', {
-      p_articles: articles, p_nom: infosClient.nom, p_telephone: infosClient.tel, p_adresse: infosClient.adresse, p_pays: pays,
-    })
+    const { data, statut } = await api<{ id: number; jeton: string; total: number }>('commande', { articles, ...infosClient, humain: await jetonHumain('commande') })
     setEnvoi(false)
-    if (error || !data) return setErreur('La commande n’a pas été enregistrée. N’envoyez pas d’argent, réessayez dans un moment.')
-    if (ancienne) void supabase.rpc('annuler_attente', { p_id: ancienne.commande.id, p_jeton: ancienne.commande.jeton })
+    if (!data) return setErreur(statut === 429 ? `${TROP} N’envoyez pas d’argent.`
+      : statut === 403 ? 'La vérification anti-robot a échoué. N’envoyez pas d’argent, actualisez la page et réessayez.'
+      : 'La commande n’a pas été enregistrée. N’envoyez pas d’argent, réessayez dans un moment.')
+    if (ancienne) void api('annuler', { id: ancienne.commande.id, jeton: ancienne.commande.jeton })
     const lignesTexte = dispo.map(l => `${l.quantite} × ${l.p.nom}${l.taille || l.couleur ? ` (${options(l.taille, l.couleur)})` : ''}`)
     enregistrerPaiement({ ...infosClient, etape: 1, commande: { id: data.id, jeton: data.jeton, total: data.total, signature, lignes: lignesTexte } })
     aller('/paiement')

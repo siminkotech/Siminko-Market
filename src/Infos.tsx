@@ -1,9 +1,10 @@
+import { api, TROP } from './api'
+import { jetonHumain } from './turnstile'
 import { Link } from 'react-router-dom'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useParams } from 'react-router-dom'
 import Grille from './Grille'
 import { useBoutique } from './pays'
-import { supabase } from './supabase'
 import { useContenu } from './contenu'
 import Reseaux from './Reseaux'
 
@@ -35,8 +36,10 @@ export function Abonnement() {
   async function envoyer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = e.currentTarget
-    const { error } = await supabase.from('abonnes').insert({ email: String(new FormData(form).get('email')).trim().toLowerCase() })
-    if (error && error.code !== '23505') return setMessage('Inscription impossible pour le moment.')
+    const email = String(new FormData(form).get('email')).trim().toLowerCase()
+    setMessage('Envoi…')
+    const { data, statut } = await api('newsletter', { email, humain: await jetonHumain('newsletter') })
+    if (!data) return setMessage(statut === 429 ? TROP : 'Inscription impossible pour le moment.')
     form.reset()
     setMessage('Inscription enregistrée.')
   }
