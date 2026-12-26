@@ -10,7 +10,6 @@ export default function Fil({ client, moi }: { client: string; moi: 'client' | '
   const [texte, setTexte] = useState('')
   const [erreur, setErreur] = useState('')
   const [envoi, setEnvoi] = useState(false)
-  const relance = useRef(0)
   const liste = useRef<HTMLDivElement>(null)
 
   async function charger() {
@@ -18,12 +17,6 @@ export default function Fil({ client, moi }: { client: string; moi: 'client' | '
     if (error) return setErreur('Messagerie indisponible pour le moment.')
     const m = (data as Message[]).reverse()
     setMessages(m)
-    // Message resté sans réponse : on redemande une fois le message automatique.
-    const d = m.at(-1)
-    if (moi === 'client' && d?.auteur === 'client' && relance.current !== d.id && Date.now() - Date.parse(d.cree_le) > 190000) {
-      relance.current = d.id
-      void supabase.functions.invoke('assistant')
-    }
   }
   useEffect(() => {
     setMessages([]); setErreur(''); void charger()
@@ -41,7 +34,6 @@ export default function Fil({ client, moi }: { client: string; moi: 'client' | '
     if (error) setErreur('Message non envoyé. Réessayez plus tard.')
     else {
       setTexte(''); await charger()
-      if (moi === 'client') void supabase.functions.invoke('assistant').then(charger)
     }
     setEnvoi(false)
   }

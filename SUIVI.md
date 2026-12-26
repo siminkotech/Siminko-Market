@@ -15,7 +15,7 @@ Documents de référence : CAHIER-DES-CHARGES.md (inchangé), PROMPT-CORRECTIONS
 | 9 Vérification en ligne | à faire |
 
 ## Phase 8
-- supabase/installation.sql : base NEUVE seulement (sans articles de démonstration). Ensuite créer votre compte et mettre son rôle « admin » dans la table profils. La fonction « assistant » et les secrets (Supabase, Cloudflare) restent à configurer à la main.
+- supabase/installation.sql : base NEUVE seulement (sans articles de démonstration). Ensuite créer votre compte et mettre son rôle « admin » dans la table profils. Les secrets (Supabase, Cloudflare) restent à configurer à la main.
 - Scripts destructifs et retours arrière : supabase/dangereux/.
 - npm test : prix, commande, droits d'accès, suivi (base en mémoire).
 - Fichier JavaScript principal : 540 Ko → 56 Ko. Les bibliothèques sont dans des fichiers séparés, gardés en cache ; le premier chargement pèse à peu près autant.
@@ -29,3 +29,7 @@ Installation sur un vrai projet Supabase neuf, site en ligne, aspect des 3 photo
 
 ## Retour arrière
 git revert HEAD, git push, npm run build, npx wrangler deploy.
+
+## Phase 9 (en cours)
+- Fonction « assistant » supprimée à la demande du propriétaire : plus de message automatique ni d’alerte WhatsApp. La messagerie reste.
+- Essais sur téléphone : à faire.
