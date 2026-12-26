@@ -12,12 +12,12 @@ export function Page() {
   const { contenu } = useContenu()
   const pages: Record<string, [string, [string, string][]]> = {
     faq: ['Questions fréquentes', [['Comment commander ?', contenu.faq1], ['Comment payer ?', contenu.faq2], ['Quand serai-je livré ?', contenu.faq3], ['Comment suivre ma commande ?', contenu.faq4]]],
-    'mentions-legales': ['Mentions légales', [['Éditeur', contenu.mentions]]],
-    confidentialite: ['Politique de confidentialité', [['Données collectées', contenu.confidentialite]]],
-    conditions: ['Conditions d’utilisation', [['Commandes', contenu.conditions]]],
+    'mentions-legales': ['Mentions légales', [['Éditeur', contenu.editeur], ['Immatriculation', contenu.immatriculation], ['Adresse', contenu.adresse], ['Contact', contenu.contact], ['Informations', contenu.mentions]]],
+    confidentialite: ['Politique de confidentialité', [['Données collectées', contenu.confidentialite], ['Conservation', contenu.conservation]]],
+    conditions: ['Conditions d’utilisation', [['Commandes', contenu.conditions], ['Livraison', contenu.livraison], ['Annulation', contenu.annulation], ['Retours', contenu.retours], ['Remboursements', contenu.remboursements]]],
   }
   const [titre, blocs] = pages[useParams().page ?? ''] ?? pages.faq
-  return <><h1 className="mb-4 text-3xl font-extrabold">{titre}</h1>{blocs.map(([q, r]) => <details key={q} open className="mb-2 rounded-xl bg-white p-4"><summary className="font-semibold">{q}</summary><p className="mt-2 whitespace-pre-line">{r}</p></details>)}</>
+  return <><h1 className="mb-4 text-3xl font-extrabold">{titre}</h1>{!blocs.some(([, r]) => r) && <p>Informations en cours de publication.</p>}{blocs.filter(([, r]) => r).map(([q, r]) => <details key={q} open className="mb-2 rounded-xl bg-white p-4"><summary className="font-semibold">{q}</summary><p className="mt-2 whitespace-pre-line">{r}</p></details>)}</>
 }
 
 export function Contact() {
