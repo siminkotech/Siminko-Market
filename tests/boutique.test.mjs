@@ -1,0 +1,51 @@
+// Base neuve en mémoire : prix, commande, droits d'accès, suivi.
+import { PGlite } from '@electric-sql/pglite'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { before, test } from 'node:test'
+
+const db = new PGlite()
+const lire = f => readFileSync(new URL(f, import.meta.url), 'utf8')
+const q = async (sql, p) => (await db.query(sql, p)).rows
+const UID = '00000000-0000-0000-0000-000000000001'
+const en = async (role, f) => { await db.exec(`set role ${role}`); try { return await f() } finally { await db.exec('reset role') } }
+let produit, commande
+
+before(async () => {
+  await db.exec(lire('supabase-local.sql'))
+  await db.exec(lire('../supabase/installation.sql'))
+  await db.exec(`insert into auth.users (id) values ('${UID}'); update public.reglages set valeur = '15000' where cle = 'taux'; update public.reglages set valeur = '620 00 00 00' where cle = 'gn'`)
+  ;[produit] = await q(`insert into public.produits (nom, categorie, prix, prix_gnf) values ('Essai', 'mode', 1, 150000) returning *`)
+})
+
+test('prix FCFA calculé par la base', () => assert.equal(Number(produit.prix), 10000))
+
+test('commande : le montant vient de la base et ne change plus', async () => {
+  const [r] = await q(`select public.api_commande(null, $1, 'Client Essai', '620000000', 'Kaloum, Conakry', 'gn') as r`, [JSON.stringify([{ produit_id: Number(produit.id), quantite: 2 }])])
+  commande = r.r
+  assert.equal(Number(commande.total), 300000)
+  await db.query('update public.produits set prix_gnf = 999000 where id = $1', [produit.id])
+  const [c] = await q('select total from public.commandes where id = $1', [commande.id])
+  assert.equal(Number(c.total), 300000)
+})
+
+test('un visiteur ne peut ni commander directement, ni lire les commandes ou les coûts', async () => {
+  await en('anon', async () => {
+    for (const sql of [
+      `select public.creer_commande('[]', 'x', 'x', 'x', 'gn')`,
+      `select public.api_commande(null, '[]', 'x', 'x', 'x', 'gn')`,
+      'select * from public.commandes', 'select * from public.sources', 'select * from public.couts',
+      'select * from public.lignes_vendues()',
+      `insert into public.produits (nom, categorie, prix) values ('x', 'mode', 1)`,
+    ]) await assert.rejects(db.query(sql), /permission denied/, sql)
+  })
+})
+
+test('suivi : compte et bon code obligatoires', async () => {
+  const [{ code }] = await q('select code from public.commandes where id = $1', [commande.id])
+  const suivre = c => en('authenticated', () => q('select public.suivre_commande_code($1, $2) as r', [commande.id, c]))
+  await assert.rejects(suivre(code), /Connexion requise/)
+  await db.exec(`select set_config('test.uid', '${UID}', false)`)
+  assert.equal((await suivre('AAAAAAAAAA'))[0].r, null)
+  assert.equal(Number((await suivre(code))[0].r.numero), Number(commande.id))
+})

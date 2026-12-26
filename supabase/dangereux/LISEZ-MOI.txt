@@ -1,0 +1,1 @@
+Scripts qui effacent des données ou rouvrent des accès. Ne pas lancer sans sauvegarde et sans raison précise.

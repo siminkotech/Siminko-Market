@@ -3,12 +3,14 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './Layout'
 import { Accueil, Categorie } from './pages'
-import Catalogue from './Catalogue'
 import './index.css'
-import { Contact, Page, Promotions } from './Infos'
 import { chargerCategories } from './Categories'
 
 // Chargés seulement quand on ouvre la page : l’accueil arrive plus vite.
+const Catalogue = lazy(() => import('./Catalogue'))
+const Contact = lazy(() => import('./Infos').then(m => ({ default: m.Contact })))
+const Page = lazy(() => import('./Infos').then(m => ({ default: m.Page })))
+const Promotions = lazy(() => import('./Infos').then(m => ({ default: m.Promotions })))
 const Admin = lazy(() => import('./Admin'))
 const Paiement = lazy(() => import('./Paiement'))
 const Compte = lazy(() => import('./Compte'))
