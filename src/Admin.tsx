@@ -14,8 +14,7 @@ import Modules from './Modules'
 import { envoyerPhotos, supprimerPhotos, urlPhoto } from './photos'
 
 import ChampsFournisseur from './ChampsFournisseur'
-import Marges from './Marges'
-import { cout, detecter, FOURNISSEURS, useSources } from './sources'
+import { complet, cout, detecter, FOURNISSEURS, useSources } from './sources'
 import { enFcfa, lireTaux } from './devise'
 import { lireListe, options } from './variantes'
 import { useReglages } from './reglagesStore'
@@ -76,7 +75,8 @@ function Gestion() {
     if (sources && lien) {
       echec = (await supabase.from('sources').upsert({
         produit_id: data.id, fournisseur: detecter(lien), lien, contact: String(f.get('contact')).trim(),
-        achat_usd: Number(f.get('achat_usd')), taux: Number(f.get('taux')), frais_gnf: Number(f.get('frais_gnf')),
+        achat_usd: Number(f.get('achat_usd')),
+        douane_gnf: f.get('douane_gnf') ? Number(f.get('douane_gnf')) : null, taxes_gnf: f.get('taxes_gnf') ? Number(f.get('taxes_gnf')) : null, livraison_gnf: f.get('livraison_gnf') ? Number(f.get('livraison_gnf')) : null, taux: Number(f.get('taux')), frais_gnf: Number(f.get('frais_gnf')),
         // Champ absent tant que fournisseurs.sql n’est pas exécuté.
         ...(f.has('fournisseur_id') ? { fournisseur_id: Number(f.get('fournisseur_id')) || null } : {}),
       })).error
@@ -104,7 +104,6 @@ function Gestion() {
 
   return (
     <Cadre vue={vue} aller={setVue} produits={liste}>
-      {vue === 'ventes' && <Marges />}
       {(vue === 'tableau' || vue === 'ventes') && <Tableau vue={vue} produits={liste} sources={sources} aller={setVue} />}
       <main className="mx-auto max-w-6xl space-y-6" hidden={vue === 'tableau' || vue === 'ventes'}>
       <p role="status">{etat || message}</p>
@@ -154,7 +153,7 @@ function Gestion() {
               {(p.tailles?.length || p.couleurs?.length) ? <span className="block text-sm">{options(p.tailles?.join(' / ') ?? '', p.couleurs?.join(' / ') ?? '')}</span> : null}
               {sources?.[p.id] && <span className="block text-sm">
                 <a href={sources[p.id].lien} target="_blank" rel="noreferrer" className="underline">{FOURNISSEURS[sources[p.id].fournisseur]}</a>
-                {p.prixGnf && cout(sources[p.id]) > 0 ? `, marge ${(p.prixGnf - cout(sources[p.id])).toLocaleString('fr-FR')} GNF` : ''}
+                {!complet(sources[p.id]) ? ', coût incomplet' : p.prixGnf ? `, marge ${(p.prixGnf - cout(sources[p.id])).toLocaleString('fr-FR')} GNF` : ''}
               </span>}
             </span>
             <button className="underline" onClick={() => editer(p)}>Modifier</button>

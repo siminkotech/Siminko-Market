@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 
-const LISTES = {
+export const LISTES = {
   paiement: { attente: 'En attente', confirme: 'Confirmé (payé)', echoue: 'Échoué' },
   statut: { nouvelle: 'Nouvelle', payee: 'Payée', preparation: 'En préparation', expedition: 'Expédiée', livree: 'Livrée', annulee: 'Annulée' },
 }

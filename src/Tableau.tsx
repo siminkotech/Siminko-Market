@@ -2,7 +2,9 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { Activity, BadgePercent, Bell, Box, CalendarDays, ChartColumn, MessageCircle, ChartNoAxesCombined, Factory, Folder, House, LogOut, Menu, Moon, Package, Search, Settings, ShoppingBag, ShoppingBasket, ShoppingCart, Sun, Trophy, Truck, UserRound, Users, Wallet } from 'lucide-react'
 import type { Produit } from './data'
 import { urlPhoto } from './photos'
-import { cout, type Source } from './sources'
+import type { Source } from './sources'
+import { bilan, useVentes } from './benefice'
+import Grille from './Liste'
 import { supabase } from './supabase'
 
 export type Vue = 'tableau' | 'commandes' | 'produits' | 'reglages' | 'ventes' | 'paiements' | 'livraisons' | 'clients' | 'achats' | 'fournisseurs' | 'categories' | 'promotions' | 'utilisateurs' | 'messages'
@@ -81,7 +83,7 @@ export function Cadre({ vue, aller, produits, children }: { vue: Vue; aller: (v:
           <button className="relative ml-auto" aria-label={`${nouvelles} nouvelles commandes`} onClick={() => va('commandes')}><Bell />{nouvelles > 0 && <span className="absolute -right-2 -top-2 rounded-full bg-[#EF4444] px-1.5 text-[10px] text-white">{nouvelles}</span>}</button>
           <span className="rounded-xl bg-[#F1F1FA] px-3 py-1 font-semibold max-sm:hidden">🇫🇷 FR</span>
           <label className="flex items-center gap-2 rounded-xl bg-[#F1F1FA] px-3 py-1 font-semibold"><CalendarDays size={16} /><span className="max-xl:hidden">{jour(depuis(jours - 1))} – {jour(depuis(0))}/{new Date().getFullYear()}</span>
-            <select aria-label="Période" value={jours} onChange={e => setJours(Number(e.target.value))} className="bg-transparent">{[1, 7, 30, 90].map(n => <option key={n} value={n}>{n === 1 ? 'Aujourd’hui' : `${n} jours`}</option>)}</select></label>
+            <select aria-label="Période" value={jours} onChange={e => setJours(Number(e.target.value))} className="bg-transparent">{[1, 7, 30, 90, 365].map(n => <option key={n} value={n}>{n === 1 ? 'Aujourd’hui' : `${n} jours`}</option>)}</select></label>
           <button aria-label="Thème clair ou sombre" className="rounded-full bg-[#F1F1FA] p-1.5 text-[#F59E0B]" onClick={() => { localStorage.setItem('theme', sombre ? 'clair' : 'sombre'); setSombre(!sombre) }}>{sombre ? <Moon size={20} /> : <Sun size={20} />}</button>
         </header>
         <div className="min-h-0 flex-1 overflow-auto p-3">{children}</div>
@@ -103,6 +105,8 @@ export default function Tableau({ vue, produits, sources, aller }: { vue: Vue; p
   const [erreur, setErreur] = useState('')
   const jours = useContext(Periode)
   const [devise, setDevise] = useState('GNF')
+  const { liste: vendues, erreur: erreurVentes, charger } = useVentes()
+  const [note, setNote] = useState('')
   useEffect(() => {
     void (async () => {
       const tout: Cmd[] = []
@@ -126,12 +130,10 @@ export default function Tableau({ vue, produits, sources, aller }: { vue: Vue; p
   const evol = (a: number, b: number) => b ? `${a >= b ? '+' : ''}${(((a - b) / b) * 100).toFixed(1)} % vs période précédente` : 'Pas de comparaison possible'
   const clients = (l: Cmd[]) => new Set(l.map(c => c.telephone.replace(/\D/g, ''))).size
 
-  // Bénéfice : uniquement les ventes en GNF, avec le coût fournisseur enregistré aujourd'hui.
-  let benefice = 0, sansCout = 0
-  const gains = (l: Cmd) => l.lignes.reduce((t, x) => { const s = sources?.[x.produit_id]; return s && cout(s) > 0 ? t + (x.prix_unitaire - cout(s)) * x.quantite : t }, 0)
-  for (const c of periode.filter(payee)) for (const x of c.lignes) { const s = sources?.[x.produit_id]; if (!s || !cout(s)) sansCout += x.quantite }
-  if (devise === 'GNF') benefice = periode.filter(payee).reduce((t, c) => t + gains(c), 0)
-
+  const vPeriode = (vendues ?? []).filter(l => new Date(l.creee_le) >= debut(jours - 1))
+  const { benefice, incomplets } = bilan(vPeriode)
+  const pret = !!vendues && !erreurVentes
+  const sql11 = 'Exécutez supabase/correctif-11-cout-complet.sql dans Supabase.'
   const ventes = new Map<number, number>()
   for (const c of periode.filter(c => c.paiement === 'confirme' && c.statut !== 'annulee')) for (const x of c.lignes) ventes.set(x.produit_id, (ventes.get(x.produit_id) ?? 0) + x.quantite)
   const unites = [...ventes.values()].reduce((a, b) => a + b, 0)
@@ -148,19 +150,29 @@ export default function Tableau({ vue, produits, sources, aller }: { vue: Vue; p
     ['Chiffre d’affaires', `${nb(somme(periode))} ${devise}`, evol(somme(periode), somme(avant)), courbe, '#6C2BD9', Wallet],
     ['Commandes', nb(periode.length), evol(periode.length, avant.length), serie(l => l.length), '#3B82F6', ShoppingCart],
     ['Clients ayant commandé', nb(clients(periode)), evol(clients(periode), clients(avant)), serie(clients), '#10B981', Users],
-    ['Bénéfice estimé', devise === 'GNF' && sources ? `${nb(benefice)} GNF` : '—', devise !== 'GNF' ? 'Calculé sur les ventes GNF seulement' : sansCout ? `Coût manquant : ${sansCout} article(s) exclu(s)` : 'Coûts fournisseurs actuels', serie(l => devise === 'GNF' ? l.filter(payee).reduce((t, c) => t + gains(c), 0) : 0), '#F59E0B', ChartColumn],
+    ['Bénéfice', pret ? `${nb(benefice)} GNF` : '—', erreurVentes ? sql11 : !pret ? 'Calcul…' : incomplets ? `Coût incomplet : ${incomplets} ligne(s) exclue(s)` : 'Coûts figés à la vente, toutes devises', Array.from({ length: jours }, (_, i) => bilan(vPeriode.filter(l => new Date(l.creee_le).toDateString() === debut(jours - 1 - i).toDateString())).benefice), '#F59E0B', ChartColumn],
   ] as const
   const titre = (t: string, v?: Vue, I: typeof House = ChartColumn) => <div className="mb-2 flex justify-between"><h2 className="flex items-center gap-2 text-base font-bold"><I size={20} color="#6C2BD9" />{t}</h2>{v && <button className="text-xs font-semibold text-[#6C2BD9]" onClick={() => aller(v)}>Voir tout →</button>}</div>
   const champ = 'rounded-lg border border-[#E8E7F3] bg-white px-2 py-1 text-[#0A102F]'
 
   if (vue === 'ventes') {
-    const lignes = periode.filter(payee).flatMap(c => c.lignes.map(l => { const src = sources?.[l.produit_id]; const marge = devise === 'GNF' && src && cout(src) ? (l.prix_unitaire - cout(src)) * l.quantite : null; return [jour(new Date(c.creee_le)), c.id, c.nom, produits.find(p => p.id === l.produit_id)?.nom ?? 'Supprimé', l.quantite, l.prix_unitaire, l.quantite * l.prix_unitaire, marge ?? '—'] }))
-    return <section className={carte}>{titre(`Ventes détaillées en ${devise}, ${jours === 1 ? 'aujourd’hui' : `${jours} jours`}`)}
-      <select aria-label="Devise" value={devise} onChange={e => setDevise(e.target.value)} className="mb-2 rounded border p-1"><option>GNF</option><option>FCFA</option></select>
-      <p className="montant mb-2">Total : {nb(somme(periode))} {devise} {devise === 'GNF' && `· Bénéfice estimé : ${nb(benefice)} GNF`}</p>
-      <div className="overflow-x-auto"><table className="w-full whitespace-nowrap text-left"><thead><tr>{['Date', 'Commande', 'Client', 'Produit', 'Qté', 'Prix unitaire', 'Total', 'Marge'].map(t => <th key={t}>{t}</th>)}</tr></thead>
-        <tbody>{lignes.map((l, i) => <tr key={i} className="border-t border-[#E8E7F3]">{l.map((v, j) => <td key={j} className={`py-1.5 ${j > 4 ? 'montant' : ''}`}>{v}</td>)}</tr>)}</tbody></table></div>
-      {!lignes.length && <p>Aucune vente confirmée sur la période.</p>}
+    async function completer(l: (typeof vPeriode)[number]) {
+      if (!window.confirm('Figer le coût de cette ligne avec la fiche fournisseur actuelle ? Ce sera définitif.')) return
+      const { data, error } = await supabase.rpc('completer_cout', { p_commande: l.commande_id, p_produit: l.produit_id, p_taille: l.taille, p_couleur: l.couleur })
+      setNote(error || !data ? 'Impossible : complétez d’abord la fiche fournisseur du produit.' : 'Coût enregistré ✓')
+      if (data) await charger()
+    }
+    const lignes = vPeriode.map(l => [jour(new Date(l.creee_le)), l.commande_id, l.client, produits.find(p => p.id === l.produit_id)?.nom ?? 'Supprimé', l.quantite,
+      l.recette_gnf === null ? '—' : `${nb(l.recette_gnf)} GNF`,
+      l.complet ? `${nb(l.cout_gnf!)} GNF` : <button key={`${l.commande_id}-${l.produit_id}-${l.taille}-${l.couleur}`} className="font-semibold text-amber-700 underline" onClick={() => void completer(l)}>Coût incomplet : compléter</button>,
+      l.complet ? `${nb(l.recette_gnf! - l.cout_gnf!)} GNF` : '—'])
+    return <section className={carte}>{titre(`Ventes payées, ${jours === 1 ? 'aujourd’hui' : `${jours} jours`}`)}
+      {erreurVentes ? <p role="alert" className="text-red-700">{sql11}</p> : !vendues ? <p>Calcul…</p> : <>
+        <p className="montant text-xl">Bénéfice : {nb(benefice)} GNF</p>
+        {incomplets > 0 && <p className="text-amber-700">Coût incomplet : {incomplets} ligne(s) exclue(s) du bénéfice.</p>}
+        <p role="status">{note}</p>
+        {lignes.length ? <Grille titres={['Date', 'Commande', 'Client', 'Produit', 'Qté', 'Total', 'Coût', 'Bénéfice']} lignes={lignes} /> : <p>Aucune vente confirmée sur la période.</p>}
+      </>}
     </section>
   }
 
