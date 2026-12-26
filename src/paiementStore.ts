@@ -7,7 +7,7 @@ export type Paiement = {
   nom: string; tel: string; adresse: string; pays: CodePays; etape: 1 | 2 | 3
   lien?: string; titre?: string
   // Commande déjà enregistrée dans la base : le montant affiché vient d'elle.
-  commande: { id: number; jeton: string; total: number; signature: string; lignes: string[] }
+  commande: { id: number; jeton: string; total: number; code?: string; signature: string; lignes: string[] }
 }
 const CLE = 'siminko-paiement'
 const lire = (): Paiement | null => {

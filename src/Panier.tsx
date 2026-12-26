@@ -43,13 +43,13 @@ export default function Panier() {
     if (!verif.jeton) return setErreur('Terminez la vérification anti-robot, puis réessayez.')
     setEnvoi(true)
     setErreur('')
-    const { data, statut } = await api<{ id: number; jeton: string; total: number }>('commande', { ...infosClient, articles, turnstile: verif.jeton })
+    const { data, statut } = await api<{ id: number; jeton: string; total: number; code: string }>('commande', { ...infosClient, articles, turnstile: verif.jeton })
     setEnvoi(false)
     verif.renouveler()
     if (!data) return setErreur(statut === 429 ? 'Trop d’essais en peu de temps. N’envoyez pas d’argent, réessayez dans une heure.' : 'La commande n’a pas été enregistrée. N’envoyez pas d’argent, réessayez dans un moment.')
     if (ancienne) void api('annuler', { id: ancienne.commande.id, jeton: ancienne.commande.jeton })
     const lignesTexte = dispo.map(l => `${l.quantite} × ${l.p.nom}${l.taille || l.couleur ? ` (${options(l.taille, l.couleur)})` : ''}`)
-    enregistrerPaiement({ ...infosClient, etape: 1, commande: { id: data.id, jeton: data.jeton, total: data.total, signature, lignes: lignesTexte } })
+    enregistrerPaiement({ ...infosClient, etape: 1, commande: { id: data.id, jeton: data.jeton, total: data.total, code: data.code, signature, lignes: lignesTexte } })
     aller('/paiement')
   }
 

@@ -50,10 +50,10 @@ export default function PageSuivi() {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
     setEnvoi(true); setMessage(''); setCommande(null)
-    const { data, error } = await supabase.rpc('suivre_commande', { p_numero: Number(f.get('numero')), p_telephone: String(f.get('tel')) })
+    const { data, error } = await supabase.rpc('suivre_commande_code', { p_numero: Number(f.get('numero')), p_code: String(f.get('code')) })
     setEnvoi(false)
-    if (error) return setMessage(error.message.includes('Trop') ? 'Trop d’essais pour ce numéro. Réessayez dans une heure.' : 'Le suivi est indisponible pour le moment. Réessayez plus tard.')
-    if (!data) return setMessage('Aucune commande avec ce numéro et ce téléphone. Vérifiez les deux.')
+    if (error) return setMessage(error.message.includes('Trop') ? 'Trop d’essais avec ce compte. Réessayez dans une heure.' : 'Le suivi est indisponible pour le moment. Réessayez plus tard.')
+    if (!data) return setMessage('Aucune commande avec ce numéro et ce code. Vérifiez les deux, ou demandez votre code au vendeur.')
     setCommande(data as Suivi)
   }
 
@@ -61,7 +61,7 @@ export default function PageSuivi() {
   if (!connecte) return (
     <div className="mx-auto max-w-lg space-y-4 text-center">
       <h1 className="text-3xl font-extrabold">Suivre ma commande</h1>
-      <p>Créez un compte ou connectez-vous pour suivre votre commande et écrire au vendeur. Gardez votre numéro de commande.</p>
+      <p>Créez un compte ou connectez-vous pour suivre votre commande et écrire au vendeur. Gardez votre numéro de commande et votre code de suivi.</p>
       <Link to="/compte" className="block rounded-lg bg-indigo py-3 font-semibold text-white">Créer un compte ou me connecter</Link>
     </div>
   )
@@ -73,8 +73,8 @@ export default function PageSuivi() {
         <label className="block">Numéro de commande
           <input name="numero" type="number" min="1" step="1" required defaultValue={derniere?.numero} className={champ} />
         </label>
-        <label className="block">Téléphone donné à la commande
-          <input name="tel" type="tel" required minLength={8} maxLength={20} autoComplete="tel" defaultValue={derniere?.tel} className={champ} />
+        <label className="block">Code secret de suivi
+          <input name="code" required minLength={8} maxLength={12} autoComplete="off" autoCapitalize="characters" spellCheck={false} defaultValue={derniere?.code} className={champ} />
         </label>
         <button disabled={envoi} className="w-full rounded-lg bg-indigo py-3 font-semibold text-white disabled:opacity-50">{envoi ? 'Recherche…' : 'Voir ma commande'}</button>
       </form>

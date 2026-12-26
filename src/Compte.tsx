@@ -5,7 +5,7 @@ import type { User } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import Fil from './Fil'
 
-type Commande = { id: number; total: number; devise: string; statut: string; paiement: string; creee_le: string; lignes: { quantite: number; produits: { nom: string } | null }[] }
+type Commande = { id: number; code?: string; total: number; devise: string; statut: string; paiement: string; creee_le: string; lignes: { quantite: number; produits: { nom: string } | null }[] }
 const STATUTS: Record<string, string> = { nouvelle: 'Nouvelle', payee: 'Payée', preparation: 'En préparation', expedition: 'Expédiée', livree: 'Livrée', annulee: 'Annulée' }
 const PAIEMENTS: Record<string, string> = { attente: 'en attente de vérification', confirme: 'confirmé', echoue: 'refusé' }
 const champ = 'block w-full rounded-lg border border-ink/20 bg-white px-3 py-2'
@@ -28,7 +28,7 @@ export default function Compte() {
     setCommandes(null)
     if (!id) return
     // Le filtre client_id évite qu'un administrateur voie ici les commandes de tous.
-    void supabase.from('commandes').select('id,total,devise,statut,paiement,creee_le,lignes(quantite,produits(nom))').eq('client_id', id).order('creee_le', { ascending: false })
+    void supabase.from('commandes').select('id,code,total,devise,statut,paiement,creee_le,lignes(quantite,produits(nom))').eq('client_id', id).order('creee_le', { ascending: false })
       .then(({ data, error }) => { if (error) setMessage('Impossible de charger vos commandes.'); else setCommandes(data as unknown as Commande[]) })
   }, [id])
 
@@ -107,6 +107,7 @@ export default function Compte() {
             commandes.map(c => (
               <article key={c.id} className="mb-3 rounded-xl bg-white p-4">
                 <p className="font-semibold">Commande n° {c.id} du {new Date(c.creee_le).toLocaleDateString('fr-FR')}</p>
+                {c.code && <p className="text-sm">Code de suivi : <span className="select-all font-semibold">{c.code}</span></p>}
                 <ul>{c.lignes.map((l, i) => <li key={i}>{l.quantite} × {l.produits?.nom ?? 'Article'}</li>)}</ul>
                 <p className="font-extrabold">{c.total.toLocaleString('fr-FR')} {c.devise}</p>
                 <p>{STATUTS[c.statut] ?? c.statut}, paiement {PAIEMENTS[c.paiement] ?? c.paiement}</p>

@@ -67,18 +67,25 @@ export default function Paiement() {
   const total = commande.total
   const titre = `Commande n° ${commande.id}`
   const message = [
-    titre, ...commande.lignes,
+    titre, ...(commande.code ? [`Code de suivi : ${commande.code}`] : []), ...commande.lignes,
     `Total : ${argent(total, devise)}`,
     `Nom : ${paiement.nom}`, `Téléphone : ${paiement.tel}`, `Adresse : ${paiement.adresse}`,
     `Paiement : ${moyen}`,
   ].join('\n')
   const lien = `https://wa.me/${(reglages.whatsapp || numero || '').replace(/\D/g, '')}?text=${encodeURIComponent(message)}`
 
+  const code = commande.code && (
+    <p className="rounded-lg bg-white p-3 text-sm">Code secret de suivi, à noter et à ne pas partager
+      <span className="block select-all font-display text-2xl font-extrabold tracking-widest">{commande.code}</span>
+    </p>
+  )
+
   if (paiement.etape === 3) return (
     <div className="mx-auto max-w-lg space-y-4">
       <Etapes etape={3} />
       <h1 className="text-3xl font-extrabold">{paiement.titre} enregistrée</h1>
       <p role="status">Votre capture est reçue. Nous vérifions le dépôt avant de préparer la livraison.</p>
+      {code}
       <a className={bouton} href={paiement.lien} target="_blank" rel="noreferrer">Envoyer sur WhatsApp</a>
       <Link to="/suivi" className="block text-center font-semibold underline">Créer un compte pour suivre ma commande et écrire au vendeur</Link>
       <p className="text-sm">Le message est déjà rédigé. Vous pouvez aussi joindre la capture dans la conversation WhatsApp.</p>
@@ -112,7 +119,7 @@ export default function Paiement() {
     setEnvoi(false)
     if (error) return setErreur(`La capture n’est pas partie. Votre ${titre.toLowerCase()} reste enregistrée : réessayez ou envoyez la capture sur WhatsApp. Ne refaites pas de dépôt.`)
     enregistrerPaiement({ ...paiement, etape: 3, titre, lien })
-    garderDerniere(commande.id, paiement.tel)
+    garderDerniere(commande.id, commande.code)
     viderPanier()
   }
 
@@ -126,6 +133,7 @@ export default function Paiement() {
     <div className="mx-auto max-w-lg space-y-4">
       <Etapes etape={paiement.etape} />
       <p className="font-semibold">{titre} enregistrée, en attente de votre paiement.</p>
+      {code}
       <section className="overflow-hidden rounded-2xl border border-ink/10 bg-white">
         <h1 className={`${COULEURS[moyen]} p-4 text-2xl font-extrabold text-ink`}>Paiement {moyen}</h1>
         <div className="divide-y-2 divide-dashed divide-ink/10">

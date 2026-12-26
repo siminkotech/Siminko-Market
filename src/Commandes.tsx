@@ -6,7 +6,7 @@ import { FOURNISSEURS, useSources } from './sources'
 import { supabase } from './supabase'
 import { options } from './variantes'
 
-type Commande = { id: number; nom: string; telephone: string; adresse: string; total: number; statut: string; paiement: string; paiement_mode: string; devise: string; preuve: string | null; jeton?: string | null; depot_signale_le?: string | null; pays: string | null; creee_le: string; lignes: { quantite: number; produit_id: number; taille?: string; couleur?: string; produits: { nom: string } | null }[] }
+type Commande = { id: number; code?: string; nom: string; telephone: string; adresse: string; total: number; statut: string; paiement: string; paiement_mode: string; devise: string; preuve: string | null; jeton?: string | null; depot_signale_le?: string | null; pays: string | null; creee_le: string; lignes: { quantite: number; produit_id: number; taille?: string; couleur?: string; produits: { nom: string } | null }[] }
 
 export default function Commandes() {
   const [liste, setListe] = useState<Commande[]>([])
@@ -41,6 +41,7 @@ export default function Commandes() {
         <article key={c.id} className="rounded-lg bg-white p-3 text-sm">
           <p className="font-semibold">N° {c.id}, {c.nom}, <span className="montant">{argent(c.total, c.devise)}</span> ({c.paiement_mode}, {c.pays})</p>
           <p>{c.telephone}, {c.adresse}</p>
+          {c.code && <p>Code de suivi : <span className="select-all font-semibold">{c.code}</span> (à donner seulement au client, sur son numéro)</p>}
           {c.jeton && !c.preuve && <p className="font-bold text-red-700">{c.depot_signale_le ? 'Dépôt signalé par le client, capture manquante' : 'En attente de paiement'}</p>}
           <ul>
             {c.lignes.map(l => (
