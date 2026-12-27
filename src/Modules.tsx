@@ -1,5 +1,6 @@
 import Grille from './Liste'
 import Annuaire from './Annuaire'
+import Comptes from './Comptes'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import Statuts from './Statuts'
 import EditeurCategories from './Categories'
@@ -63,7 +64,7 @@ export default function Modules({ vue, produits, sources, recharger }: { vue: Vu
   else if (vue === 'categories') contenu = <EditeurCategories produits={produits} />
   else if (vue === 'promotions') contenu = <Grille titres={['Produit', 'Prix actuel', 'Ancien prix barré (FCFA), vide = pas de promotion']} lignes={produits.map(p => [p.nom, <b className="montant">{p.prixGnf ? fcfa(p.prix) : 'Prix à saisir'}</b>,
     <form key={`${p.id}-${p.ancienPrix}`} className="flex gap-2" onSubmit={e => { e.preventDefault(); const v = Number(new FormData(e.currentTarget).get('v')); if (v && v <= p.prix) return setMessage('L’ancien prix doit dépasser le prix actuel.'); void enregistrer('produits', p.id, { ancien_prix: v || null }) }}><input name="v" type="number" min="1" aria-label={`Ancien prix de ${p.nom}`} defaultValue={p.ancienPrix} /><button className={bouton}>Enregistrer</button><button type="reset" className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-700">Annuler</button></form>])} />
-  else contenu = <p>Compte connecté : <b>{email}</b> (administrateur). L’ajout d’autres utilisateurs n’est pas encore disponible.</p>
+  else contenu = <><p className="mb-3">Compte connecté : <b>{email}</b> (administrateur).</p><Comptes /></>
 
   return <section className="rounded-xl border border-[#E8E7F3] bg-white p-4"><h2 className="mb-3 text-xl font-bold">{TITRES[vue]}</h2><p role="status" className="mb-2 font-semibold text-[#6C2BD9]">{message}</p>{vue === 'fournisseurs' && <Annuaire />}{vue === 'clients' && choisir('Pays', [['gn', 'Guinée'], ['sn', 'Sénégal'], ['ci', 'Côte d’Ivoire']])}{vue === 'achats' && choisir('Statut', [['nouvelle', 'Nouvelle'], ['payee', 'Payée'], ['preparation', 'En préparation']])}{contenu}</section>
 }

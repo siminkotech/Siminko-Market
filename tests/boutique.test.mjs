@@ -49,3 +49,16 @@ test('suivi : compte et bon code obligatoires', async () => {
   assert.equal((await suivre('AAAAAAAAAA'))[0].r, null)
   assert.equal(Number((await suivre(code))[0].r.numero), Number(commande.id))
 })
+
+test('comptes : réservé à l’administrateur, commandes conservées à la suppression', async () => {
+  const CLIENT = '00000000-0000-0000-0000-000000000002'
+  await db.exec(`insert into auth.users (id) values ('${CLIENT}')`)
+  await db.exec(lire('../supabase/correctif-14-comptes.sql'))
+  await db.query('update public.commandes set client_id = $1 where id = $2', [CLIENT, commande.id])
+  const supprimer = id => en('authenticated', () => q('select public.supprimer_compte($1) as r', [id]))
+  await assert.rejects(supprimer(CLIENT), /administrateur/)
+  await db.exec(`update public.profils set role = 'admin' where id = '${UID}'`)
+  await assert.rejects(supprimer(UID), /ne peut pas/)
+  assert.equal((await supprimer(CLIENT))[0].r, true)
+  assert.equal((await q('select client_id from public.commandes where id = $1', [commande.id]))[0].client_id, null)
+})
