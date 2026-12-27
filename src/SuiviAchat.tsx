@@ -6,7 +6,7 @@ const champ = 'rounded-lg border border-ink/20 bg-white px-2 py-1'
 type Cle = { commande_id: number; produit_id: number; taille: string; couleur: string }
 type Achat = { numero_achat: string; numero_suivi: string; statut: string }
 
-export default function SuiviAchat({ commande_id, produit_id, taille, couleur }: Cle) {
+export default function SuiviAchat({ commande_id, produit_id, taille, couleur, apres }: Cle & { apres?: () => unknown }) {
   const [a, setA] = useState<Achat | null>(null)
   const [message, setMessage] = useState('')
 
@@ -24,6 +24,7 @@ export default function SuiviAchat({ commande_id, produit_id, taille, couleur }:
     e.preventDefault()
     const { error } = await supabase.from('achats').upsert({ commande_id, produit_id, taille, couleur, ...a, modifie_le: new Date().toISOString() })
     setMessage(error ? 'Échec de l’enregistrement.' : 'Enregistré')
+    if (!error) await apres?.()
   }
 
   if (!a) return <p role="status">{message || 'Chargement du suivi…'}</p>

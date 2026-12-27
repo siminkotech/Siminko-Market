@@ -62,3 +62,18 @@ test('comptes : réservé à l’administrateur, commandes conservées à la sup
   assert.equal((await supprimer(CLIENT))[0].r, true)
   assert.equal((await q('select client_id from public.commandes where id = $1', [commande.id]))[0].client_id, null)
 })
+
+test('achats : le statut de la commande avance, et la suppression garde une copie', async () => {
+  await db.exec(lire('../supabase/correctif-15-achats.sql'))
+  await db.exec(lire('../supabase/correctif-15-achats.sql'))
+  const statut = async () => (await q('select statut from public.commandes where id = $1', [commande.id]))[0].statut
+  await db.query(`update public.commandes set paiement = 'confirme', statut = 'nouvelle' where id = $1`, [commande.id])
+  const acheter = etat => en('authenticated', () => db.query(`insert into public.achats (commande_id, produit_id, statut) values ($1, $2, $3)
+    on conflict (commande_id, produit_id, taille, couleur) do update set statut = excluded.statut`, [commande.id, produit.id, etat]))
+  await acheter('achete'); assert.equal(await statut(), 'preparation')
+  await acheter('expedie'); assert.equal(await statut(), 'expedition')
+  await acheter('a_acheter'); assert.equal(await statut(), 'expedition')
+  assert.equal((await en('authenticated', () => q('select public.supprimer_commande($1) as r', [commande.id])))[0].r, true)
+  const [s] = await q('select jsonb_array_length(achats) as a, jsonb_array_length(couts) as c from sauvegarde.commandes_supprimees')
+  assert.deepEqual([s.a, s.c], [1, 1])
+})

@@ -67,7 +67,7 @@ export default function Commandes() {
               <li key={`${l.produit_id}|${l.taille}|${l.couleur}`}>{l.quantite} × {l.produits?.nom}
                 {(l.taille || l.couleur) && <strong> ({options(l.taille ?? '', l.couleur ?? '')})</strong>}
                 {sources?.[l.produit_id] && <> <a href={sources[l.produit_id].lien} target="_blank" rel="noreferrer" className="font-semibold underline">Acheter sur {FOURNISSEURS[sources[l.produit_id].fournisseur]}</a></>}
-                {c.paiement === 'confirme' && <SuiviAchat commande_id={c.id} produit_id={l.produit_id} taille={l.taille ?? ''} couleur={l.couleur ?? ''} />}
+                {c.paiement === 'confirme' && <SuiviAchat commande_id={c.id} produit_id={l.produit_id} taille={l.taille ?? ''} couleur={l.couleur ?? ''} apres={charger} />}
               </li>
             ))}
           </ul>

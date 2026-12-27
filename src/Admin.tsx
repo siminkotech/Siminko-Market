@@ -47,6 +47,9 @@ function Gestion() {
     const tailles = lireListe(String(f.get('tailles')))
     const couleurs = lireListe(String(f.get('couleurs')))
     if (tailles.length > 10 || couleurs.length > 10) return setMessage('10 tailles et 10 couleurs maximum.')
+    // Sans lien, la fiche fournisseur n'est pas enregistrée : ne rien perdre en silence.
+    if (sources && !String(f.get('lien') ?? '').trim() && (String(f.get('contact') ?? '').trim() || f.get('fournisseur_id') || ['achat_usd', 'frais_gnf', 'douane_gnf', 'taxes_gnf', 'livraison_gnf'].some(c => Number(f.get(c)) > 0)))
+      return setMessage('Ajoutez le lien de l’article chez le fournisseur, sinon ses informations ne sont pas enregistrées.')
     setEnvoi(true)
     let nouvelles: string[]
     try { nouvelles = await envoyerPhotos(fichiers) }
