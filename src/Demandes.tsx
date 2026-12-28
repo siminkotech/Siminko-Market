@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import Pagination, { PAR_PAGE } from './Pagination'
 import { supabase } from './supabase'
 
-type D = { id: number; cree_le: string; nom: string; telephone: string; pays: string; lien: string; description: string; quantite: number; statut: string; reponse: string }
+type D = { id: number; cree_le: string; nom: string; telephone: string; pays: string; lien: string; description: string; quantite: number; statut: string; reponse: string; photo?: string }
 
 export default function Demandes() {
   const [liste, setListe] = useState<D[]>([])
@@ -23,6 +23,12 @@ export default function Demandes() {
     setEtat(error ? 'Demandes indisponibles : exécutez supabase/demandes.sql.' : data.length ? '' : 'Aucune demande trouvée.')
   }, [page, q, statut])
   useEffect(() => { const id = setTimeout(() => void charger(), 250); return () => clearTimeout(id) }, [charger])
+  const [images, setImages] = useState<Record<number, string>>({})
+  async function voir(id: number, chemin: string) {
+    const { data } = await supabase.storage.from('demandes').createSignedUrl(chemin, 600)
+    if (!data) return setEtat('Photo indisponible.')
+    setImages(i => ({ ...i, [id]: data.signedUrl }))
+  }
   async function repondre(e: FormEvent<HTMLFormElement>, id: number) {
     e.preventDefault()
     const { error } = await supabase.from('demandes').update(Object.fromEntries(new FormData(e.currentTarget))).eq('id', id)
@@ -43,6 +49,7 @@ export default function Demandes() {
           <b>N° {d.id} · {d.nom} · {d.telephone} · {d.pays} · {new Date(d.cree_le).toLocaleDateString('fr-FR')}</b>
           <p className="whitespace-pre-line">{d.quantite} × {d.description}</p>
           {d.lien.startsWith('https://') && <a href={d.lien} target="_blank" rel="noreferrer noopener" className="break-all underline">{d.lien}</a>}
+          {d.photo && (images[d.id] ? <img src={images[d.id]} alt={`Photo de la demande ${d.id}`} className="max-h-80 max-w-full rounded-lg" /> : <button type="button" onClick={() => void voir(d.id, d.photo!)} className="justify-self-start underline">Voir la photo</button>)}
           <label>Votre devis (prix, frais, délai)<textarea name="reponse" rows={3} maxLength={2000} defaultValue={d.reponse} className="block w-full" /></label>
           <label>Statut <select name="statut" defaultValue={d.statut}><option>nouvelle</option><option>devis envoyé</option><option>terminée</option></select></label>
           <div className="flex flex-wrap gap-2">

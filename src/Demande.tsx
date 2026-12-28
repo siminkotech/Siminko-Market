@@ -12,9 +12,12 @@ export default function Demande() {
   async function envoyer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = e.currentTarget
-    const d = Object.fromEntries(new FormData(form)) as Record<string, string>
+    const d = new FormData(form)
+    const photo = d.get('photo') as File
+    if (photo.size > 5 * 1024 * 1024) return setEtat('Photo trop lourde (5 Mo au maximum).')
+    d.set('turnstile', verif.jeton)
     setEtat('Envoi…')
-    const { data } = await api('demande', { ...d, turnstile: verif.jeton })
+    const { data } = await api('demande', d)
     verif.renouveler()
     if (!data) return setEtat('La demande n’a pas été envoyée. Vérifiez les champs et réessayez.')
     form.reset()
@@ -26,6 +29,7 @@ export default function Demande() {
       <p className="mt-2">{contenu.demandeTexte}</p>
       <form onSubmit={envoyer} className="mt-6 grid gap-4 font-semibold">
         <label>Produit souhaité<textarea name="description" required minLength={3} maxLength={1000} rows={4} placeholder="Nom, modèle, couleur, taille…" className={champ} /></label>
+        <label>Photo du produit (facultatif, 5 Mo max)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" className={champ} /></label>
         <label>Lien Alibaba ou AliExpress (facultatif)<input name="lien" type="url" pattern="https://.*" maxLength={500} placeholder="https://…" className={champ} /></label>
         <label>Quantité<input name="quantite" type="number" required min={1} max={100000} defaultValue={1} className={champ} /></label>
         <label>Votre nom<input name="nom" required minLength={2} maxLength={80} autoComplete="name" className={champ} /></label>
@@ -35,7 +39,7 @@ export default function Demande() {
         <button disabled={etat === 'Envoi…' || !verif.jeton} className="rounded-full bg-indigo py-3 text-lg font-extrabold text-white">Demander un prix</button>
         <p role="status">{etat}</p>
       </form>
-      {contenu.whatsappLien.startsWith('https://') && <a href={contenu.whatsappLien} target="_blank" rel="noreferrer" className="font-bold text-indigo underline">Envoyer une photo par WhatsApp</a>}
+      {contenu.whatsappLien.startsWith('https://') && <a href={contenu.whatsappLien} target="_blank" rel="noreferrer" className="font-bold text-indigo underline">Ou envoyer la photo par WhatsApp</a>}
     </div>
   )
 }

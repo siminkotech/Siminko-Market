@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { categories } from './data'
 import Grille from './Grille'
 import Avis from './Avis'
+import Etiquettes from './Etiquettes'
 import Choix from './Choix'
 import { changerQuantite, usePanier } from './panierStore'
 import { argent, PAYS, useBoutique, usePays } from './pays'
@@ -79,6 +80,7 @@ function Contenu({ id }: { id?: string }) {
       </div>
       <div className="space-y-3">
         <h1 className="text-2xl font-extrabold md:text-3xl">{p.nom}</h1>
+        <Etiquettes id={p.id} />
         <p className="font-display text-3xl font-extrabold text-indigo">{p.prix ? argent(p.prix, devise) : 'Prix bientôt disponible'}</p>
         {p.ancienPrix && <p className="text-ink/60 line-through">{argent(p.ancienPrix, devise)}</p>}
         <>

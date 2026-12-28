@@ -93,10 +93,20 @@ async function preuve(env: Env, requete: Request, ip: string) {
 async function traiter(env: Env, requete: Request, route: string): Promise<unknown> {
   const ip = requete.headers.get('cf-connecting-ip') ?? 'inconnue'
   if (route === 'preuve') return preuve(env, requete, ip)
-  const brut = await requete.text()
-  if (brut.length > 20_000) throw new Refus(413, 'Demande trop grande')
   let c: Corps
-  try { c = JSON.parse(brut) as Corps } catch { throw new Refus(400, 'Demande refusée') }
+  let photo: Blob | null = null
+  if (route === 'demande' && requete.headers.get('content-type')?.startsWith('multipart/')) {
+    if (Number(requete.headers.get('content-length') ?? MAX * 2) > MAX + 20_000) throw new Refus(413, 'Fichier trop grand')
+    await limiter(env, `photo:${ip}`, 20, 3600)
+    const f = await requete.formData()
+    c = Object.fromEntries(f) as Corps
+    const p = f.get('photo') as unknown as Blob | string | null
+    if (p && typeof p !== 'string' && p.size) photo = p
+  } else {
+    const brut = await requete.text()
+    if (brut.length > 20_000) throw new Refus(413, 'Demande trop grande')
+    try { c = JSON.parse(brut) as Corps } catch { throw new Refus(400, 'Demande refusée') }
+  }
   if (!c || typeof c !== 'object') throw new Refus(400, 'Demande refusée')
 
   // Dépôt et annulation : le jeton secret de la commande suffit.
@@ -123,9 +133,21 @@ async function traiter(env: Env, requete: Request, route: string): Promise<unkno
       p_telephone: telephone, p_adresse: texte(c.adresse), p_pays: texte(c.pays),
     })
   }
+  let chemin = ''
+  if (photo) {
+    if (photo.size > MAX) throw new Refus(400, 'Fichier refusé')
+    const octets = new Uint8Array(await photo.arrayBuffer())
+    const type = typeImage(octets)
+    if (!type) throw new Refus(400, 'Fichier refusé')
+    chemin = `${crypto.randomUUID()}.${type[0]}`
+    const envoi = await fetch(`${env.SUPABASE_URL}/storage/v1/object/demandes/${chemin}`, {
+      method: 'POST', headers: { ...entetes(env), 'content-type': type[1] }, body: octets,
+    })
+    if (!envoi.ok) throw new Refus(502, 'Envoi impossible')
+  }
   // Champs choisis un par un : le visiteur ne fixe ni le statut ni la réponse.
   await base(env, 'demandes', {
-    nom: texte(c.nom), telephone, pays: texte(c.pays), lien: texte(c.lien), description: texte(c.description), quantite: Number(c.quantite),
+    nom: texte(c.nom), telephone, pays: texte(c.pays), lien: texte(c.lien), description: texte(c.description), quantite: Number(c.quantite), ...(chemin && { photo: chemin }),
   }, { prefer: 'return=minimal' })
   return true
 }
