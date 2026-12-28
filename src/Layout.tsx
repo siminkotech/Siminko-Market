@@ -1,3 +1,4 @@
+import Suggestions, { retenir } from './Suggestions'
 import { useEffect } from 'react'
 import { Menu, Search, ShoppingCart, User } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
@@ -45,7 +46,8 @@ export default function Layout() {
         <div className="sticky top-0 z-10 mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-1.5 bg-white px-3 py-2 shadow-sm md:static md:gap-x-3 md:gap-y-2 md:px-4 md:py-3 md:shadow-none">
           <Link to="/" className="mr-auto md:mr-2"><img src={logo} alt={contenu.nom} width={139} height={48} className="h-10 w-auto md:h-16" /></Link>
           <form action="/catalogue" role="search" className="order-last flex w-full rounded-xl border-2 border-indigo/30 bg-white p-1 focus-within:border-indigo md:order-none md:w-auto md:flex-1">
-            <input name="q" type="search" aria-label="Rechercher un produit" placeholder={contenu.recherche} className="min-w-0 flex-1 rounded-xl px-3 py-1.5 text-base md:px-4 md:py-2" />
+            <input name="q" type="search" list="suggestions" autoComplete="off" onBlur={e => retenir(e.target.value)} aria-label="Rechercher un produit" placeholder={contenu.recherche} className="min-w-0 flex-1 rounded-xl px-3 py-1.5 text-base md:px-4 md:py-2" />
+            <Suggestions />
             <button aria-label="Rechercher" className="btn btn-plein"><Search aria-hidden size={22} /></button>
           </form>
           <Link to="/compte" className="btn !px-2" aria-label="Mon compte"><User aria-hidden /><span className="hidden lg:inline">Mon compte</span></Link>

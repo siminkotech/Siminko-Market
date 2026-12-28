@@ -17,6 +17,7 @@ export default function CategoriesPopulaires({ produits }: { produits: Produit[]
                 {p ? <img src={urlPhoto(p.photos![0])} alt="" loading="lazy" decoding="async" className="h-12 w-12 sm:h-16 sm:w-16 object-contain transition group-hover:scale-110" />
                   : <span aria-hidden className="grid h-12 w-12 place-items-center text-3xl sm:h-16 sm:w-16 sm:text-4xl transition group-hover:scale-110">{c.icone}</span>}
                 {c.nom}
+                <span className="text-xs font-normal text-gris">{(n => n ? `${n} produit${n > 1 ? 's' : ''}` : 'Sur demande')(produits.filter(x => x.categorie === c.slug).length)}</span>
               </Link>
             </li>
           )

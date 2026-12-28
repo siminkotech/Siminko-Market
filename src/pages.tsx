@@ -1,3 +1,5 @@
+import Nouveautes from './accueil/Nouveautes'
+import Questions from './accueil/Questions'
 import { Fragment, type ReactNode } from 'react'
 import { lireSections } from './accueil/sections'
 import { Link, useParams } from 'react-router-dom'
@@ -21,7 +23,7 @@ export function Accueil() {
   const blocs: Record<string, ReactNode> = {
     banniere: <Banniere />,
     avantages: <Avantages />,
-    categories: <CategoriesPopulaires produits={produits} />,
+    categories: <><CategoriesPopulaires produits={produits} /><Nouveautes produits={produits} /></>,
     demande: (
       <section className="mt-4 grid gap-3 md:mt-6 md:grid-cols-2 md:gap-4">
         <div className="rounded-3xl bg-night p-4 text-white md:p-7">
