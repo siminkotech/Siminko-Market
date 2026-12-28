@@ -1,8 +1,9 @@
 @import "tailwindcss";
 @theme {
-  --color-indigo: #6B2BFF; --color-night: #071D49; --color-ink: #081F4D; --color-mist: #F8FAFD; --color-bleu: #2F80FF; --color-gris: #667085;
-  --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 20px; --shadow-sm: 0 4px 18px rgb(7 29 73 / .07); --color-sun: #FFC233;
-  --font-sans: Inter, system-ui, sans-serif; --font-display: Poppins, system-ui, sans-serif;
+  --color-indigo: #1565C0; --color-night: #071D36; --color-ink: #111827; --color-mist: #F5F7FA; --color-bleu: #1565C0; --color-gris: #6B7280;
+  --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 20px; --shadow-sm: 0 4px 18px rgb(7 29 73 / .07); --color-sun: #FF8C2A;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif; --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --color-orange: #FF6A00; --color-succes: #16A34A; --color-erreur: #DC2626; --color-bord: #E5E7EB;
 }
 body { @apply bg-mist text-ink font-sans; }
 h1, h2, h3, button, .btn { @apply font-display; }
@@ -38,7 +39,7 @@ html:not(:has(.admin)) { font-size: 15px; }
 a, button, summary, select { touch-action: manipulation; }
 @media (prefers-reduced-motion: no-preference) { .entree { animation: entree .2s ease-out; } }
 @keyframes entree { from { opacity: 0; } }
-.hero { background: linear-gradient(120deg, #fff 0%, #edf4ff 55%, #efe9ff 100%); }
+.hero { background: linear-gradient(120deg, #fff 0%, #edf4ff 55%, #fff1e6 100%); }
 .lueur { position: absolute; width: 22rem; height: 22rem; border-radius: 50%; opacity: .18; pointer-events: none; background-image: none; -webkit-mask-image: radial-gradient(closest-side, #000, transparent); mask-image: radial-gradient(closest-side, #000, transparent); }
 @media (min-width: 768px) { .fondu { mask-image: linear-gradient(to right, transparent, #000 18%); } }
 /* Fenêtre d’achat et notification : entrée rapide. */
@@ -48,3 +49,37 @@ a, button, summary, select { touch-action: manipulation; }
 }
 @keyframes notif { from { opacity: 0; transform: translateY(-1.5rem) scale(.97); } }
 html:has(.fenetre[open]) { overflow: hidden; }
+
+/* Habillage de la boutique (pas l'administration). */
+.carte { background: #fff; border: 1px solid rgb(7 29 73 / .07); border-radius: 24px; padding: 1.5rem; box-shadow: 0 20px 50px rgb(7 29 73 / .09); }
+@media (min-width: 768px) { .carte { padding: 2.25rem; } }
+body:not(:has(.admin)) { background: radial-gradient(60rem 30rem at 100% 0, rgb(21 101 192 / .07), transparent), radial-gradient(50rem 30rem at 0 20%, rgb(255 106 0 / .07), transparent), var(--color-mist); }
+body:not(:has(.admin)) :is(input:not([type=checkbox], [type=radio], [type=search], #recherche), select:not([aria-label="Pays et devise"]), textarea) { border: 1.5px solid #dde1ee; border-radius: 14px; min-height: 48px; padding: .7rem 1rem; background: #fbfcff; transition: border-color .15s, box-shadow .15s; }
+body:not(:has(.admin)) :is(input:not([type=checkbox], [type=radio]), select, textarea):focus { outline: none; border-color: var(--color-indigo); box-shadow: 0 0 0 4px rgb(21 101 192 / .14); background: #fff; }
+body:not(:has(.admin)) label > :is(input:not([type=checkbox]), select, textarea) { margin-top: .35rem; }
+body:not(:has(.admin)) input[type=file] { border-style: dashed; }
+body:not(:has(.admin)) input[type=checkbox] { width: 1.1rem; height: 1.1rem; accent-color: var(--color-indigo); }
+body:not(:has(.admin)) form button:not([type=button], [type=reset]) { min-height: 48px; cursor: pointer; background-image: linear-gradient(100deg, var(--color-bleu), var(--color-indigo)); }
+body:not(:has(.admin)) form button:disabled { opacity: .5; cursor: default; }
+body:not(:has(.admin)) main :is(h1, h2) { letter-spacing: -.02em; }
+body:not(:has(.admin)) main li.relative { border-radius: 20px; transition: transform .2s, box-shadow .2s; }
+body:not(:has(.admin)) main li.relative:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgb(7 29 73 / .13); }
+body:not(:has(.admin)) main li.relative img { transition: transform .35s; }
+body:not(:has(.admin)) main li.relative:hover img { transform: scale(1.05); }
+
+/* Phase 1 : boutons. Texte bleu nuit sur orange pour rester lisible. */
+.btn-plein { background: linear-gradient(100deg, #FF6A00, #FF8C2A); color: #071D36; }
+.btn-bleu { background: #1565C0; color: #fff; }
+.btn-ghost { background: transparent; color: #1565C0; }
+.btn-outline { border: 1.5px solid #1565C0; color: #1565C0; }
+.btn-danger { background: #DC2626; color: #fff; }
+.btn-succes { background: #16A34A; color: #071D36; }
+.btn:disabled { opacity: .5; cursor: default; transform: none; }
+.btn[aria-busy=true]::before { content: ""; width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: tourne .7s linear infinite; }
+@keyframes tourne { to { transform: rotate(1turn); } }
+body:not(:has(.admin)) main :is(button, a).bg-indigo, body:not(:has(.admin)) form button:not([type=button], [type=reset]) { background-image: linear-gradient(100deg, #FF6A00, #FF8C2A); color: #071D36; font-weight: 700; transition: transform .15s, box-shadow .15s, filter .15s; }
+body:not(:has(.admin)) main :is(button, a).bg-indigo:hover:not(:disabled), body:not(:has(.admin)) form button:not([type=button], [type=reset]):hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgb(255 106 0 / .28); }
+body:not(:has(.admin)) main li.relative { border-color: #E5E7EB; }
+body:not(:has(.admin)) :is(input, textarea):user-invalid { border-color: #DC2626; box-shadow: 0 0 0 3px rgb(220 38 38 / .12); }
+@media (prefers-reduced-motion: no-preference) { main > * { animation: entree .3s ease-out; } }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
