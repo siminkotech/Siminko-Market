@@ -1,4 +1,4 @@
-import { useId, useState, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { Eye, EyeOff, CircleCheck, Check, type LucideIcon } from 'lucide-react'
 
 const CRITERES: [string, (v: string) => boolean][] = [['8 caractères minimum', v => v.length >= 8], ['Une majuscule', v => /[A-ZÀ-Ý]/.test(v)], ['Un chiffre', v => /\d/.test(v)], ['Un caractère spécial', v => /[^A-Za-zÀ-ÿ0-9]/.test(v)]]
@@ -16,6 +16,13 @@ export default function Champ({ label, icone: Icone, aide, long, force, ...p }: 
   const secret = p.type === 'password'
   const score = CRITERES.filter(([, test]) => test(saisie)).length
   const niveau = saisie.length >= 12 && score === 4 ? 4 : Math.max(0, score - 1)
+  const boite = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const form = boite.current?.closest('form')
+    const vider = () => { setOk(false); setErreur(''); setSaisie('') }
+    form?.addEventListener('reset', vider)
+    return () => form?.removeEventListener('reset', vider)
+  }, [])
   const lire = (e: HTMLInputElement | HTMLTextAreaElement) => {
     const v = e.validity
     setOk(v.valid && e.value !== '')
@@ -29,7 +36,7 @@ export default function Champ({ label, icone: Icone, aide, long, force, ...p }: 
     onInput: (e: { currentTarget: HTMLInputElement | HTMLTextAreaElement }) => { setSaisie(e.currentTarget.value); if (erreur || ok || e.currentTarget.value.length > 3) lire(e.currentTarget) },
   }
   return (
-    <div className="font-semibold">
+    <div ref={boite} className="font-semibold">
       <label htmlFor={id}>{label}</label>
       <span className="group relative mt-1 block">
         <Icone aria-hidden size={18} className="pointer-events-none absolute left-4 top-4 text-gris group-focus-within:text-indigo" />

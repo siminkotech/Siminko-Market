@@ -1,5 +1,6 @@
+import { PhoneField } from './champs'
 import Champ from './Champ'
-import { User, Phone, MapPin } from 'lucide-react'
+import { User, MapPin } from 'lucide-react'
 import { api } from './api'
 import { useTurnstile } from './Turnstile'
 import { useEffect, useState, type FormEvent } from 'react'
@@ -84,7 +85,7 @@ export default function Panier() {
           <p className="text-xl font-semibold">Total : {argent(total, infos.devise)}</p>
           <h2 className="text-xl font-extrabold">Livraison</h2>
           <Champ key={`nom-${profil.nom ?? ''}`} label="Nom complet" icone={User} name="nom" required minLength={2} maxLength={80} autoComplete="name" placeholder="Prénom et nom" defaultValue={paiement?.nom ?? profil.nom} />
-          <Champ key={`tel-${profil.telephone ?? ''}`} label="Téléphone" icone={Phone} name="tel" type="tel" inputMode="tel" required pattern="\+?[0-9 ]{8,20}" autoComplete="tel" placeholder="+224 620 00 00 00" aide="Chiffres et espaces, avec + au début si besoin." defaultValue={paiement?.tel ?? profil.telephone} />
+          <PhoneField key={`tel-${profil.telephone ?? ''}`} name="tel" required defaultValue={paiement?.tel ?? profil.telephone} />
           <Champ long key={`adresse-${profil.adresse ?? ''}`} label="Adresse de livraison" icone={MapPin} name="adresse" required minLength={5} maxLength={300} autoComplete="street-address" placeholder="Quartier, commune, repère" defaultValue={paiement?.adresse ?? profil.adresse} />
           {!infos.numero && reglages.gn && <p role="alert">Le paiement n’est pas encore ouvert pour ce pays ({infos.nom}). Vous pouvez voir les prix ; pour payer maintenant, choisissez la Guinée.</p>}
           <p role="alert">{erreur}</p>

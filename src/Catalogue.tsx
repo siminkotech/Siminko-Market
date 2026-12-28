@@ -1,3 +1,4 @@
+import { SearchField, Checkbox } from './champs'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { categories } from './data'
 import Grille from './Grille'
@@ -53,17 +54,13 @@ export default function Catalogue() {
         {rayons.map(c => <Link key={c.slug} to={`/categorie/${c.slug}`} className={rayonStyle(c.slug === cat)}>{c.icone} {c.nom} ({c.nb})</Link>)}
       </nav>
       <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-1">
-        <input type="search" aria-label="Rechercher un produit" placeholder="Rechercher un produit"
-          className={`${champ} col-span-2 md:col-span-1`} value={q} onChange={e => changer('q', e.target.value)} />
+        <div className="col-span-2 md:col-span-1"><SearchField label="Rechercher un produit" value={q} changer={v => changer('q', v)} /></div>
         <select aria-label="Trier" className={champ} value={tri} onChange={e => changer('tri', e.target.value)}>
           <option value="">Ordre par défaut</option>
           <option value="asc">Prix croissant</option>
           <option value="desc">Prix décroissant</option>
         </select>
-        <label className="flex items-center gap-2 px-1 text-sm">
-          <input type="checkbox" checked={dispo} onChange={e => changer('dispo', e.target.checked ? '1' : '')} />
-          En stock seulement
-        </label>
+        <Checkbox className="text-sm" checked={dispo} onChange={e => changer('dispo', e.target.checked ? '1' : '')} label="En stock seulement" />
       </div>
       {tailles.length > 0 && <div role="group" aria-label="Filtrer par taille" className="defile mb-3 flex items-center gap-2 overflow-x-auto pb-1 md:flex-wrap">
         <span className="shrink-0 text-sm font-semibold md:w-full">Taille :</span>

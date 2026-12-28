@@ -1,3 +1,4 @@
+import { Radio } from './champs'
 import Champ from './Champ'
 import { User, MessageSquare } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
@@ -60,7 +61,7 @@ export default function Avis({ produit }: { produit: number }) {
         <form onSubmit={publier} className="carte mt-3 max-w-md space-y-4">
           <p className="font-semibold">Donner mon avis (après livraison)</p>
           <Champ label="Nom affiché" icone={User} name="nom" required minLength={2} maxLength={40} autoComplete="nickname" />
-          <label className="block font-semibold">Note<select name="note" defaultValue="5" className="block w-full">{[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} sur 5</option>)}</select></label>
+          <fieldset><legend className="font-semibold">Note sur 5</legend><div className="flex flex-wrap gap-2">{[5, 4, 3, 2, 1].map(n => <Radio key={n} name="note" value={n} defaultChecked={n === 5} label={`${n} ★`} />)}</div></fieldset>
           <Champ long label="Votre avis" icone={MessageSquare} name="texte" required minLength={3} maxLength={500} rows={3} />
           <button className="btn btn-plein w-full">Publier</button>
         </form>

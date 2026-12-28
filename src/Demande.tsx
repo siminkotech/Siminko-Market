@@ -1,6 +1,7 @@
+import { PhoneField, CountrySelector } from './champs'
 import { api } from './api'
 import Champ, { Progression, etapeValide } from './Champ'
-import { Link2, Package, Hash, User, Phone } from 'lucide-react'
+import { Link2, Package, Hash, User } from 'lucide-react'
 import { useTurnstile } from './Turnstile'
 import { useState, type FormEvent } from 'react'
 import { useContenu } from './contenu'
@@ -47,8 +48,8 @@ export default function Demande() {
         </div>
         <div data-etape="2" hidden={etape !== 2} className="entree space-y-4">
           <Champ label="Votre nom" icone={User} name="nom" required minLength={2} maxLength={80} autoComplete="name" placeholder="Prénom et nom" />
-          <Champ label="Téléphone WhatsApp" icone={Phone} name="telephone" type="tel" inputMode="tel" required minLength={8} maxLength={20} autoComplete="tel" placeholder="+224…" aide="Avec l’indicatif du pays." />
-          <label className="block font-semibold">Pays<select name="pays" className="mt-1 block w-full"><option>Guinée</option><option>Sénégal</option><option>Côte d’Ivoire</option><option>Autre</option></select></label>
+          <PhoneField name="telephone" label="Téléphone WhatsApp" required />
+          <CountrySelector valeur="nom" name="pays" />
         </div>
         {verif.widget}
         <div className="mt-4 flex gap-2">

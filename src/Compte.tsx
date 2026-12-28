@@ -1,3 +1,4 @@
+import { PhoneField, CountrySelector, Checkbox } from './champs'
 import { useTurnstile } from './Turnstile'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -8,7 +9,7 @@ import Grille from './Grille'
 import { useBoutique, PAYS, type CodePays } from './pays'
 import { useFavoris } from './favoris'
 import Champ, { Progression, etapeValide } from './Champ'
-import { Mail, Lock, User as Personne, Phone, MailCheck, MapPin, Ship, PackageCheck, Store } from 'lucide-react'
+import { Mail, Lock, User as Personne, MailCheck, MapPin, Ship, PackageCheck, Store } from 'lucide-react'
 import ConnexionSociale from './ConnexionSociale'
 
 type Commande = { id: number; code?: string; total: number; devise: string; statut: string; paiement: string; creee_le: string; lignes: { quantite: number; produits: { nom: string } | null }[] }
@@ -126,15 +127,15 @@ export default function Compte() {
               {mode === 'connexion' && <>
                 <Champ label="Mot de passe" icone={Lock} name="mdp" type="password" required minLength={8} autoComplete="current-password" />
                 <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                  <label className="flex items-center gap-2"><input type="checkbox" checked={souvenir} onChange={e => setSouvenir(e.target.checked)} />Se souvenir de moi</label>
+                  <Checkbox checked={souvenir} onChange={e => setSouvenir(e.target.checked)} label="Se souvenir de moi" />
                   <button type="button" className="text-indigo underline" onClick={() => changer('oubli')}>Mot de passe oublié</button>
                 </div>
               </>}
             </div>
             {inscription && <>
               <div {...pan(1)}>
-                <Champ label="Téléphone" icone={Phone} name="telephone" type="tel" inputMode="tel" required maxLength={20} pattern="\+?[0-9 ]{8,19}" autoComplete="tel" placeholder="+224 620 00 00 00" aide="Chiffres et espaces, avec l’indicatif du pays." />
-                <label className="block font-semibold">Pays<select name="pays" autoComplete="country" defaultValue="gn" className="block w-full">{Object.entries(PAYS).map(([code, p]) => <option key={code} value={code}>{p.nom}</option>)}</select></label>
+                <PhoneField name="telephone" required />
+                <CountrySelector name="pays" defaultValue="gn" />
               </div>
               <div {...pan(2)}>
                 <Champ label="Mot de passe" icone={Lock} name="mdp" type="password" required minLength={8} autoComplete="new-password" force />
@@ -195,7 +196,7 @@ export default function Compte() {
         <form key={user.id} onSubmit={profil} hidden={onglet !== 'Profil'} className="entree max-w-md space-y-3 rounded-2xl bg-white p-4">
           <h2 className="text-xl font-extrabold">Mon profil</h2>
           <Champ label="Nom complet" icone={Personne} name="nom" maxLength={80} autoComplete="name" defaultValue={String(user.user_metadata.nom ?? user.user_metadata.full_name ?? '')} />
-          <Champ label="Téléphone" icone={Phone} name="telephone" type="tel" maxLength={20} autoComplete="tel" defaultValue={String(user.user_metadata.telephone ?? '')} />
+          <PhoneField name="telephone" defaultValue={String(user.user_metadata.telephone ?? '')} />
           <Champ long label="Adresse de livraison" icone={MapPin} name="adresse" maxLength={300} autoComplete="street-address" defaultValue={String(user.user_metadata.adresse ?? '')} />
           <Champ label="Nouveau mot de passe (facultatif)" icone={Lock} name="mdp" type="password" minLength={8} autoComplete="new-password" force />
           <button className={bouton}>Enregistrer</button>
