@@ -24,6 +24,8 @@ function Contenu({ id }: { id?: string }) {
   const [tailleChoisie, setTaille] = useState('')
   const [couleurChoisie, setCouleur] = useState('')
   const [manque, setManque] = useState('')
+  const [zoom, setZoom] = useState(false)
+  const [origine, setOrigine] = useState('center')
   useEffect(() => { window.scrollTo(0, 0) }, [])
   const p = produits.find(x => String(x.id) === id)
 
@@ -62,11 +64,13 @@ function Contenu({ id }: { id?: string }) {
     </nav>
     <article className="grid gap-5 md:grid-cols-2 md:gap-8">
       <div>
-        <div className="relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-white text-8xl">
+        <div className={`relative grid aspect-square place-items-center overflow-hidden rounded-2xl border border-bord bg-white text-8xl ${zoom ? 'cursor-zoom-out' : 'cursor-zoom-in'}`} onClick={() => setZoom(!zoom)} onMouseLeave={() => setZoom(false)}
+          onPointerMove={e => { const c = e.currentTarget.getBoundingClientRect(); setOrigine(`${(e.clientX - c.left) / c.width * 100}% ${(e.clientY - c.top) / c.height * 100}%`) }}>
           {photos.length
-            ? <img src={urlPhoto(photos[choix] ?? photos[0])} alt={p.nom} className="absolute inset-0 h-full w-full object-contain" />
+            ? <img src={urlPhoto(photos[choix] ?? photos[0])} alt={p.nom} style={{ transformOrigin: origine }} className={`absolute inset-0 h-full w-full object-contain transition-transform ${zoom ? 'scale-[2.2]' : ''}`} />
             : <span aria-hidden>{categorie?.icone}</span>}
         </div>
+        {photos.length > 0 && <button type="button" aria-pressed={zoom} onClick={() => setZoom(!zoom)} className="mt-1 text-sm text-gris underline">{zoom ? 'Réduire' : 'Agrandir la photo'}</button>}
         {photos.length > 1 && (
           <div className="mt-2 grid grid-cols-4 gap-2">
             {photos.map((chemin, i) => (
@@ -110,11 +114,15 @@ function Contenu({ id }: { id?: string }) {
         <p className="whitespace-pre-line">{p.description}</p>
       </div>}
       <div className="rounded-2xl bg-white p-4 md:p-6">
-        <h2 className="mb-2 text-lg font-extrabold">Informations sur l’article</h2>
+        <h2 className="mb-2 text-lg font-extrabold">Caractéristiques</h2>
         <dl className="divide-y divide-ink/10">
           {infos.map(([nom, valeur]) => <div key={nom} className="grid grid-cols-[9rem_1fr] gap-2 py-2"><dt className="text-ink/60">{nom}</dt><dd className="font-semibold">{valeur}</dd></div>)}
         </dl>
       </div>
+    </section>
+    <section className="mt-3 rounded-2xl bg-white p-4 md:p-6">
+      <h2 className="mb-2 text-lg font-extrabold">Une question sur ce produit ?</h2>
+      <p>Indiquez-nous la référence SM-{p.id}. <Link to="/contact" className="font-semibold text-indigo underline">Nous contacter</Link></p>
     </section>
     <Avis produit={p.id} />
     {similaires.length > 0 && (
