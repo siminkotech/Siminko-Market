@@ -4,6 +4,9 @@ import { Link } from 'react-router-dom'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import Fil from './Fil'
+import Champ, { Progression, etapeValide } from './Champ'
+import { Mail, Lock, User as Personne, Phone, MailCheck } from 'lucide-react'
+import ConnexionSociale from './ConnexionSociale'
 
 type Commande = { id: number; code?: string; total: number; devise: string; statut: string; paiement: string; creee_le: string; lignes: { quantite: number; produits: { nom: string } | null }[] }
 const STATUTS: Record<string, string> = { nouvelle: 'Nouvelle', payee: 'Payée', preparation: 'En préparation', expedition: 'Expédiée', livree: 'Livrée', annulee: 'Annulée' }
@@ -18,6 +21,9 @@ export default function Compte() {
   const [commandes, setCommandes] = useState<Commande[] | null>(null)
   const [message, setMessage] = useState('')
   const [occupe, setOccupe] = useState(false)
+  const [voir, setVoir] = useState(false)
+  const [etape, setEtape] = useState(0)
+  const [aVerifier, setAVerifier] = useState('')
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null))
@@ -36,6 +42,10 @@ export default function Compte() {
 
   async function envoyer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    const pas = mode === 'inscription' ? etape : 1
+    if (!etapeValide(e.currentTarget, pas)) return
+    if (pas === 0) return setEtape(1)
+    if (!verif.jeton) return setMessage('Terminez la vérification anti-robot.')
     const f = new FormData(e.currentTarget)
     const email = texte(f, 'email'), password = String(f.get('mdp'))
     setOccupe(true)
@@ -46,7 +56,7 @@ export default function Compte() {
     } else {
       const { data, error } = await supabase.auth.signUp({ email, password, options: { captchaToken: verif.jeton, data: { nom: texte(f, 'nom'), telephone: texte(f, 'telephone') }, emailRedirectTo: `${location.origin}/compte` } })
       if (error) setMessage('Inscription impossible. Vérifiez vos informations ou réessayez plus tard.')
-      else if (!data.session) setMessage('Consultez votre e-mail pour confirmer votre compte.')
+      else if (!data.session) setAVerifier(email)
     }
     verif.renouveler()
     setOccupe(false)
@@ -70,22 +80,41 @@ export default function Compte() {
   }
 
   if (user === undefined) return <p>Chargement…</p>
+  if (!user && aVerifier) return (
+    <div className="carte entree mx-auto max-w-md text-center">
+      <MailCheck aria-hidden size={48} className="mx-auto text-succes" />
+      <h1 className="my-2 text-2xl font-extrabold">Vérifiez votre e-mail</h1>
+      <p>Ouvrez le lien de confirmation envoyé à <b>{aVerifier}</b>. Regardez aussi dans les courriers indésirables.</p>
+      <button className="btn btn-outline mt-4" onClick={() => { setAVerifier(''); setMode('connexion'); setEtape(0) }}>Se connecter</button>
+    </div>
+  )
   if (!user) return (
-    <div className="mx-auto max-w-sm">
-      <h1 className="mb-4 text-3xl font-extrabold">{mode === 'connexion' ? 'Connexion' : 'Créer un compte'}</h1>
-      <form onSubmit={envoyer} className="space-y-3">
+    <div className="carte entree mx-auto max-w-md">
+      <h1 className="mb-1 text-3xl font-extrabold">{mode === 'connexion' ? 'Connexion' : 'Créer un compte'}</h1>
+      <p className="mb-5 text-gris">Suivez vos commandes et écrivez-nous depuis votre compte.</p>
+      <ConnexionSociale />
+      <form onSubmit={envoyer} noValidate className="mt-3">
         {mode === 'inscription' && <>
-          <label className="block">Nom<input name="nom" required maxLength={80} autoComplete="name" className={champ} /></label>
-          <label className="block">Téléphone<input name="telephone" type="tel" required maxLength={20} autoComplete="tel" className={champ} /></label>
+          <Progression etape={etape} noms={['Vos coordonnées', 'Vos accès']} />
+          <div data-etape="0" hidden={etape !== 0} className="entree space-y-3">
+            <Champ label="Nom" icone={Personne} name="nom" required maxLength={80} autoComplete="name" placeholder="Prénom et nom" />
+            <Champ label="Téléphone" icone={Phone} name="telephone" type="tel" required maxLength={20} autoComplete="tel" placeholder="+224…" />
+          </div>
         </>}
-        <label className="block">E-mail<input name="email" type="email" required autoComplete="email" className={champ} /></label>
-        <label className="block">Mot de passe<input name="mdp" type="password" required minLength={8} autoComplete={mode === 'connexion' ? 'current-password' : 'new-password'} className={champ} /></label>
+        <div data-etape="1" hidden={mode === 'inscription' && etape !== 1} className="entree space-y-3">
+          <Champ label="E-mail" icone={Mail} name="email" type="email" required autoComplete="email" placeholder="vous@exemple.com" />
+          <Champ label="Mot de passe" icone={Lock} name="mdp" type={voir ? 'text' : 'password'} required minLength={8} autoComplete={mode === 'connexion' ? 'current-password' : 'new-password'} aide={mode === 'inscription' ? '8 caractères au minimum.' : undefined} />
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={voir} onChange={e => setVoir(e.target.checked)} />Afficher le mot de passe</label>
+        </div>
         {verif.widget}
-        <button disabled={occupe || !verif.jeton} className={bouton}>{mode === 'connexion' ? 'Se connecter' : 'Créer mon compte'}</button>
-        {mode === 'connexion' && <button type="button" className="block underline" onClick={e => void oublie(e.currentTarget.form)}>Mot de passe oublié</button>}
+        <div className="mt-4 flex gap-2">
+          {mode === 'inscription' && etape > 0 && <button type="button" className="btn btn-outline" onClick={() => setEtape(0)}>Retour</button>}
+          <button disabled={occupe} aria-busy={occupe} className="btn btn-plein flex-1">{mode === 'connexion' ? 'Se connecter' : etape === 0 ? 'Continuer' : 'Créer mon compte'}</button>
+        </div>
+        {mode === 'connexion' && <button type="button" className="mt-3 block underline" onClick={e => void oublie(e.currentTarget.form)}>Mot de passe oublié</button>}
       </form>
       <p role="status" className="mt-3 font-semibold">{message}</p>
-      <button className="mt-3 text-indigo underline" onClick={() => { setMode(mode === 'connexion' ? 'inscription' : 'connexion'); setMessage('') }}>{mode === 'connexion' ? 'Créer un compte' : 'J’ai déjà un compte'}</button>
+      <button className="mt-3 text-indigo underline" onClick={() => { setMode(mode === 'connexion' ? 'inscription' : 'connexion'); setEtape(0); setMessage('') }}>{mode === 'connexion' ? 'Créer un compte' : 'J’ai déjà un compte'}</button>
     </div>
   )
 
@@ -98,7 +127,7 @@ export default function Compte() {
         <section>
           <div id="discussion" className="mb-6 rounded-xl bg-white p-4">
             <h2 className="text-xl font-extrabold">Écrire à Siminko Market</h2>
-            <p className="mb-2 text-sm">Le vendeur vous répondra ici.</p>
+            <p className="mb-2 text-sm">Si le vendeur n’est pas disponible, un message automatique vous prévient et nous sommes alertés.</p>
             <Fil key={user.id} client={user.id} moi="client" />
           </div>
           <p className="mb-3"><Link to="/suivi" className="underline">Suivre ou ajouter une commande passée sans compte</Link></p>
@@ -116,7 +145,7 @@ export default function Compte() {
         </section>
         <form key={user.id} onSubmit={profil} className="space-y-3 rounded-xl bg-white p-4">
           <h2 className="text-xl font-extrabold">Mon profil</h2>
-          <label className="block">Nom<input name="nom" maxLength={80} defaultValue={String(user.user_metadata.nom ?? '')} className={champ} /></label>
+          <label className="block">Nom<input name="nom" maxLength={80} defaultValue={String(user.user_metadata.nom ?? user.user_metadata.full_name ?? '')} className={champ} /></label>
           <label className="block">Téléphone<input name="telephone" type="tel" maxLength={20} defaultValue={String(user.user_metadata.telephone ?? '')} className={champ} /></label>
           <label className="block">Adresse de livraison<textarea name="adresse" maxLength={300} defaultValue={String(user.user_metadata.adresse ?? '')} className={champ} /></label>
           <label className="block">Nouveau mot de passe (facultatif)<input name="mdp" type="password" minLength={8} autoComplete="new-password" className={champ} /></label>
