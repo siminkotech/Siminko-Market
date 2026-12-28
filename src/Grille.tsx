@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import FenetreAchat from './FenetreAchat'
 import { categories, type Produit } from './data'
+import { Heart } from 'lucide-react'
+import { basculerFavori, useFavoris } from './favoris'
 import Etiquettes, { useInfos } from './Etiquettes'
 import { argent, PAYS, usePays } from './pays'
 import { changerQuantite, usePanier } from './panierStore'
@@ -15,6 +17,7 @@ export default function Grille({ liste, centre, remplir }: { liste: Produit[]; c
   const panier = usePanier()
   const { produits } = useProduits()
   const infos = useInfos()
+  const favoris = useFavoris()
   const recents = new Set(produits.map(p => p.id).sort((a, b) => b - a).slice(0, 4))
   // Avec taille ou couleur, la fenêtre d'achat demande d'abord le choix.
   function auPanier(p: Produit) {
@@ -35,6 +38,7 @@ export default function Grille({ liste, centre, remplir }: { liste: Produit[]; c
       {liste.map(p => (
         <li key={p.id} className="relative flex flex-col overflow-hidden rounded-xl border border-ink/10 bg-white shadow-sm transition-shadow hover:shadow-md">
           {!!p.remise && <span className="absolute left-2 top-2 z-10 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">-{p.remise}%</span>}
+          <button type="button" onClick={() => basculerFavori(p.id)} aria-pressed={favoris.includes(p.id)} aria-label={`Favori : ${p.nom}`} className="absolute right-2 top-9 z-10 grid h-9 w-9 cursor-pointer place-items-center rounded-full bg-white/90 text-erreur shadow-sm"><Heart aria-hidden size={18} fill={favoris.includes(p.id) ? 'currentColor' : 'none'} /></button>
           {recents.has(p.id) && <span className="absolute right-2 top-2 z-10 rounded-full bg-night px-2 py-0.5 text-xs font-bold text-white">Nouveau</span>}
           {/* Cadre de taille fixe : la photo le remplit, quelle que soit sa forme. */}
           <button type="button" onClick={() => setAchat(p)} tabIndex={-1} aria-hidden className="relative block aspect-[3/4] w-full cursor-pointer overflow-hidden bg-indigo/5">

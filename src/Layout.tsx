@@ -1,3 +1,4 @@
+import MenuMobile from './MenuMobile'
 import Suggestions, { retenir } from './Suggestions'
 import { useEffect } from 'react'
 import { Menu, Search, ShoppingCart, User } from 'lucide-react'
@@ -75,6 +76,7 @@ export default function Layout() {
         </div>
         <p className="mt-6 border-t border-white/15 pt-4 text-center"><span className="mr-2 inline-flex gap-2">Paiement : <b className="rounded-lg bg-white/10 px-3 py-1">Orange Money</b><b className="rounded-lg bg-white/10 px-3 py-1">Wave</b></span> © {new Date().getFullYear()} Siminko Market</p>
       </footer>
+      <MenuMobile />
     </>
   )
 }

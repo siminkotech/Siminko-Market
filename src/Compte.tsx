@@ -4,6 +4,9 @@ import { Link } from 'react-router-dom'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import Fil from './Fil'
+import Grille from './Grille'
+import { useBoutique } from './pays'
+import { useFavoris } from './favoris'
 import Champ, { Progression, etapeValide } from './Champ'
 import { Mail, Lock, User as Personne, Phone, MailCheck } from 'lucide-react'
 import ConnexionSociale from './ConnexionSociale'
@@ -13,6 +16,8 @@ const STATUTS: Record<string, string> = { nouvelle: 'Nouvelle', payee: 'Payée',
 const PAIEMENTS: Record<string, string> = { attente: 'en attente de vérification', confirme: 'confirmé', echoue: 'refusé' }
 const champ = 'block w-full rounded-lg border border-ink/20 bg-white px-3 py-2'
 const bouton = 'rounded-full bg-indigo px-6 py-2 font-semibold text-white disabled:opacity-50'
+const ONGLETS = ['Commandes', 'Messages', 'Favoris', 'Paiements', 'Profil']
+const SUIVI = ['nouvelle', 'payee', 'preparation', 'expedition', 'livree']
 const texte = (f: FormData, cle: string) => String(f.get(cle) ?? '').trim()
 
 export default function Compte() {
@@ -39,6 +44,9 @@ export default function Compte() {
   }, [id])
 
   const verif = useTurnstile()
+  const [onglet, setOnglet] = useState(location.hash === '#discussion' ? 'Messages' : 'Commandes')
+  const favoris = useFavoris()
+  const { produits } = useBoutique()
 
   async function envoyer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -118,32 +126,43 @@ export default function Compte() {
     </div>
   )
 
+  const nom = String(user.user_metadata.nom ?? user.user_metadata.full_name ?? '') || user.email || 'Client'
+  const aimes = produits.filter(p => favoris.includes(p.id))
   return (
     <>
-      <h1 className="mb-1 text-3xl font-extrabold">Mon compte</h1>
-      <p className="mb-4">{user.email} <button className="ml-3 underline" onClick={() => void supabase.auth.signOut()}>Se déconnecter</button></p>
+      <header className="carte entree mb-4 flex flex-wrap items-center gap-4">
+        <span aria-hidden className="grid h-14 w-14 place-items-center rounded-full bg-night text-2xl font-extrabold text-white">{nom[0].toUpperCase()}</span>
+        <div className="min-w-0 flex-1"><h1 className="truncate text-2xl font-extrabold">{nom}</h1><p className="truncate text-gris">{user.email}</p></div>
+        <button className="btn btn-outline" onClick={() => void supabase.auth.signOut()}>Se déconnecter</button>
+      </header>
+      <nav aria-label="Espace client" className="defile mb-4 flex gap-2 overflow-x-auto">
+        {ONGLETS.map(o => <button key={o} type="button" aria-pressed={o === onglet} onClick={() => setOnglet(o)} className={`btn shrink-0 ${o === onglet ? 'btn-bleu' : 'border border-bord bg-white'}`}>{o}</button>)}
+      </nav>
       <p role="status" className="font-semibold">{message}</p>
-      <div className="grid gap-6 md:grid-cols-[1fr_20rem] md:items-start">
-        <section>
-          <div id="discussion" className="mb-6 rounded-xl bg-white p-4">
-            <h2 className="text-xl font-extrabold">Écrire à Siminko Market</h2>
-            <p className="mb-2 text-sm">Si le vendeur n’est pas disponible, un message automatique vous prévient et nous sommes alertés.</p>
-            <Fil key={user.id} client={user.id} moi="client" />
-          </div>
-          <p className="mb-3"><Link to="/suivi" className="underline">Suivre ou ajouter une commande passée sans compte</Link></p>
-          <h2 className="mb-2 text-xl font-extrabold">Mes commandes</h2>
-          {commandes === null ? <p>Chargement…</p> : !commandes.length ? <p>Aucune commande avec ce compte. <Link to="/catalogue" className="underline">Voir la boutique</Link></p> :
-            commandes.map(c => (
-              <article key={c.id} className="mb-3 rounded-xl bg-white p-4">
-                <p className="font-semibold">Commande n° {c.id} du {new Date(c.creee_le).toLocaleDateString('fr-FR')}</p>
-                {c.code && <p className="text-sm">Code de suivi : <span className="select-all font-semibold">{c.code}</span></p>}
-                <ul>{c.lignes.map((l, i) => <li key={i}>{l.quantite} × {l.produits?.nom ?? 'Article'}</li>)}</ul>
-                <p className="font-extrabold">{c.total.toLocaleString('fr-FR')} {c.devise}</p>
-                <p>{STATUTS[c.statut] ?? c.statut}, paiement {PAIEMENTS[c.paiement] ?? c.paiement}</p>
-              </article>
-            ))}
-        </section>
-        <form key={user.id} onSubmit={profil} className="space-y-3 rounded-xl bg-white p-4">
+      <section hidden={onglet !== 'Commandes'} className="entree">
+        <p className="mb-3"><Link to="/suivi" className="underline">Suivre ou ajouter une commande passée sans compte</Link></p>
+        {commandes === null ? <p>Chargement…</p> : !commandes.length ? <p>Aucune commande avec ce compte. <Link to="/catalogue" className="underline">Voir la boutique</Link></p> :
+          commandes.map(c => (
+            <article key={c.id} className="mb-3 rounded-2xl border border-bord bg-white p-4">
+              <p className="font-semibold">Commande n° {c.id} du {new Date(c.creee_le).toLocaleDateString('fr-FR')}</p>
+              {c.code && <p className="text-sm">Code de suivi : <span className="select-all font-semibold">{c.code}</span></p>}
+              <ul>{c.lignes.map((l, i) => <li key={i}>{l.quantite} × {l.produits?.nom ?? 'Article'}</li>)}</ul>
+              <p className="font-extrabold">{c.total.toLocaleString('fr-FR')} {c.devise}</p>
+              {c.statut !== 'annulee' && <div aria-hidden className="my-2 flex gap-1">{SUIVI.map((s, i) => <span key={s} className={`h-2 flex-1 rounded-full ${i <= SUIVI.indexOf(c.statut) ? 'bg-succes' : 'bg-bord'}`} />)}</div>}
+              <p>{STATUTS[c.statut] ?? c.statut}, paiement {PAIEMENTS[c.paiement] ?? c.paiement}</p>
+            </article>
+          ))}
+      </section>
+      <section id="discussion" hidden={onglet !== 'Messages'} className="entree rounded-2xl bg-white p-4">
+        <h2 className="mb-2 text-xl font-extrabold">Écrire à Siminko Market</h2>
+        <Fil key={user.id} client={user.id} moi="client" />
+      </section>
+      {onglet === 'Favoris' && <section className="entree">{aimes.length ? <Grille liste={aimes} /> : <p>Aucun favori. Touchez le cœur d’un produit pour le retrouver ici (sur cet appareil).</p>}</section>}
+      <section hidden={onglet !== 'Paiements'} className="entree grid gap-2">
+        {commandes?.map(c => <p key={c.id} className="flex flex-wrap justify-between gap-2 rounded-2xl border border-bord bg-white p-4"><span>Commande n° {c.id}</span><b>{c.total.toLocaleString('fr-FR')} {c.devise}</b><span>{PAIEMENTS[c.paiement] ?? c.paiement}</span></p>)}
+        {commandes?.length === 0 && <p>Aucun paiement.</p>}
+      </section>
+        <form key={user.id} onSubmit={profil} hidden={onglet !== 'Profil'} className="entree max-w-md space-y-3 rounded-2xl bg-white p-4">
           <h2 className="text-xl font-extrabold">Mon profil</h2>
           <label className="block">Nom<input name="nom" maxLength={80} defaultValue={String(user.user_metadata.nom ?? user.user_metadata.full_name ?? '')} className={champ} /></label>
           <label className="block">Téléphone<input name="telephone" type="tel" maxLength={20} defaultValue={String(user.user_metadata.telephone ?? '')} className={champ} /></label>
@@ -151,7 +170,6 @@ export default function Compte() {
           <label className="block">Nouveau mot de passe (facultatif)<input name="mdp" type="password" minLength={8} autoComplete="new-password" className={champ} /></label>
           <button className={bouton}>Enregistrer</button>
         </form>
-      </div>
     </>
   )
 }

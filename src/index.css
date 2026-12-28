@@ -83,3 +83,7 @@ body:not(:has(.admin)) main li.relative { border-color: #E5E7EB; }
 body:not(:has(.admin)) :is(input, textarea):user-invalid { border-color: #DC2626; box-shadow: 0 0 0 3px rgb(220 38 38 / .12); }
 @media (prefers-reduced-motion: no-preference) { main > * { animation: entree .3s ease-out; } }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+/* Phase 5 : place pour le menu mobile. */
+.menu-mobile { padding-bottom: env(safe-area-inset-bottom, 0px); }
+@media (max-width: 767px) { footer { padding-bottom: 6rem !important; } [role=status].fixed.bottom-4 { bottom: 5rem; } }
