@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { X } from 'lucide-react'
 import Choix from './Choix'
+import { useInfos } from './Etiquettes'
 import { categories, type Produit } from './data'
 import { changerQuantite, usePanier } from './panierStore'
 import { argent, PAYS, usePays } from './pays'
@@ -15,6 +16,7 @@ export default function FenetreAchat({ p, fermer, ajoute }: { p: Produit; fermer
   const boite = useRef<HTMLDialogElement>(null)
   const { devise } = PAYS[usePays()]
   const panier = usePanier()
+  const min = useInfos().find(i => i.produit_id === p.id)?.moq ?? 1
   const [vue, setVue] = useState(0)
   const [nombre, setNombre] = useState(1)
   const [tailleChoisie, setTaille] = useState('')
@@ -39,7 +41,7 @@ export default function FenetreAchat({ p, fermer, ajoute }: { p: Produit; fermer
     if (tailles.length && !taille) return setManque('Choisissez une taille.')
     if (couleurs.length && !couleur) return setManque('Choisissez une couleur.')
     const cle = cleLigne(p.id, taille, couleur)
-    changerQuantite(cle, (panier[cle] ?? 0) + nombre)
+    changerQuantite(cle, (panier[cle] ?? 0) + Math.max(min, nombre))
     ajoute(p.nom)
   }
 
@@ -77,9 +79,9 @@ export default function FenetreAchat({ p, fermer, ajoute }: { p: Produit; fermer
               ? <p className="font-semibold text-red-700">{p.prix ? 'Rupture de stock' : 'Pas encore disponible à la commande'}</p>
               : <div className="flex gap-2">
                   <div className="flex items-center rounded-lg border border-ink/20">
-                    <button type="button" aria-label="Diminuer la quantité" className="px-3 py-3 text-xl" onClick={() => setNombre(Math.max(1, nombre - 1))}>−</button>
-                    <span aria-live="polite" className="w-6 text-center">{nombre}</span>
-                    <button type="button" aria-label="Augmenter la quantité" className="px-3 py-3 text-xl" onClick={() => setNombre(Math.min(20, nombre + 1))}>+</button>
+                    <button type="button" aria-label="Diminuer la quantité" className="px-3 py-3 text-xl" onClick={() => setNombre(Math.max(min, nombre - 1))}>−</button>
+                    <span aria-live="polite" className="w-6 text-center">{Math.max(min, nombre)}</span>
+                    <button type="button" aria-label="Augmenter la quantité" className="px-3 py-3 text-xl" onClick={() => setNombre(Math.min(20, Math.max(min, nombre) + 1))}>+</button>
                   </div>
                   <button type="button" onClick={ajouter} className="flex-1 cursor-pointer rounded-lg bg-indigo py-3 font-semibold text-white">Ajouter au panier</button>
                 </div>}
