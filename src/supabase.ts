@@ -19,11 +19,24 @@ const stockage = {
   removeItem: (cle: string) => { sessionStorage.removeItem(cle); localStorage.removeItem(cle) },
 }
 
+// Lien « mot de passe oublié » : on le mémorise ici, avant le chargement de la page Compte.
+const RECUP = 'siminko-recuperation'
+export const lienInvalide = /[#&?]error(_code)?=/.test(location.hash)
+export const recuperationEnCours = () => { try { return sessionStorage.getItem(RECUP) !== null } catch { return false } }
+export const finRecuperation = () => { try { sessionStorage.removeItem(RECUP) } catch { /* stockage indisponible */ } }
+
 export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
   { global: { fetch: fetchNotifie }, auth: { storage: stockage } },
 )
+
+supabase.auth.onAuthStateChange(evenement => {
+  try {
+    if (evenement === 'PASSWORD_RECOVERY') sessionStorage.setItem(RECUP, '1')
+    if (evenement === 'SIGNED_OUT') sessionStorage.removeItem(RECUP)
+  } catch { /* stockage indisponible */ }
+})
 
 let memoire: Produit[] | null = null
 

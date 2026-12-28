@@ -3,7 +3,8 @@ import { useTurnstile } from './Turnstile'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import type { User } from '@supabase/supabase-js'
-import { supabase, memoriser } from './supabase'
+import { supabase, memoriser, lienInvalide, recuperationEnCours, finRecuperation } from './supabase'
+import NouveauMotDePasse from './NouveauMotDePasse'
 import Fil from './Fil'
 import Grille from './Grille'
 import { useBoutique, PAYS, type CodePays } from './pays'
@@ -24,7 +25,8 @@ export default function Compte() {
   const [user, setUser] = useState<User | null | undefined>(undefined)
   const [mode, setMode] = useState<'connexion' | 'inscription' | 'oubli'>('connexion')
   const [commandes, setCommandes] = useState<Commande[] | null>(null)
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState(lienInvalide ? 'Ce lien n’est plus valide. Demandez-en un nouveau avec « Mot de passe oublié ».' : '')
+  const [recuperation, setRecuperation] = useState(recuperationEnCours)
   const [occupe, setOccupe] = useState(false)
   const [resume, setResume] = useState<string[]>([])
   const [souvenir, setSouvenir] = useState(true)
@@ -32,7 +34,7 @@ export default function Compte() {
   const [aVerifier, setAVerifier] = useState('')
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null))
+    const { data } = supabase.auth.onAuthStateChange((e, session) => { if (e === 'PASSWORD_RECOVERY') setRecuperation(true); setUser(session?.user ?? null) })
     return () => data.subscription.unsubscribe()
   }, [])
   const id = user?.id
@@ -156,6 +158,8 @@ export default function Compte() {
       </div>
     )
   }
+
+  if (recuperation) return <NouveauMotDePasse fini={m => { finRecuperation(); setRecuperation(false); setMessage(m) }} />
 
   const nom = String(user.user_metadata.nom ?? user.user_metadata.full_name ?? '') || user.email || 'Client'
   const aimes = produits.filter(p => favoris.includes(p.id))
