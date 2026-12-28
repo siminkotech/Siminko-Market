@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { categories } from './data'
 import Grille from './Grille'
 import Avis from './Avis'
+import Squelette from './Squelette'
 import Etiquettes, { useInfos } from './Etiquettes'
 import Choix from './Choix'
 import { changerQuantite, usePanier } from './panierStore'
@@ -31,7 +32,7 @@ function Contenu({ id }: { id?: string }) {
   useEffect(() => { window.scrollTo(0, 0) }, [])
   const p = produits.find(x => String(x.id) === id)
 
-  if (etat) return <p role="status">{etat}</p>
+  if (etat) return etat.startsWith('Chargement') ? <Squelette /> : <p role="status">{etat}</p>
   if (!p) return <p>Ce produit n’est pas disponible. <Link to="/catalogue" className="underline">Voir le catalogue</Link></p>
   const categorie = categories.find(c => c.slug === p.categorie)
   const photos = p.photos ?? []

@@ -87,3 +87,15 @@ body:not(:has(.admin)) :is(input, textarea):user-invalid { border-color: #DC2626
 /* Phase 5 : place pour le menu mobile. */
 .menu-mobile { padding-bottom: env(safe-area-inset-bottom, 0px); }
 @media (max-width: 767px) { footer { padding-bottom: 6rem !important; } [role=status].fixed.bottom-4 { bottom: 5rem; } }
+
+/* Phase 6 : chargements et micro-animations (opacité et transform seulement). */
+.squelette { background: #E5E7EB; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: no-preference) {
+  details[open] > :not(summary), [role=alert] { animation: glisse .2s ease-out; }
+  .menu-mobile a svg { transition: transform .15s; }
+  .menu-mobile a.active svg { transform: translateY(-2px) scale(1.1); }
+  .btn:active, button:active:not(:disabled) { scale: .97; }
+}
+@keyframes glisse { from { opacity: 0; transform: translateY(-6px); } }
+main li.relative { content-visibility: auto; contain-intrinsic-size: auto 380px; }

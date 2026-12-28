@@ -18,12 +18,13 @@ const Suivi = lazy(() => import('./Suivi'))
 const Panier = lazy(() => import('./Panier'))
 const Demande = lazy(() => import('./Demande'))
 const Fiche = lazy(() => import('./Fiche'))
+import Squelette from './Squelette'
 const AdminInfos = lazy(() => import('./AdminInfos'))
 
 // Attend les catégories, 3 secondes au plus.
 void Promise.race([chargerCategories(), new Promise(ok => setTimeout(ok, 3000))]).finally(() => createRoot(document.getElementById('root')!).render(
   <BrowserRouter>
-    <Suspense fallback={<p role="status" className="p-8 text-center">Chargement…</p>}><Routes>
+    <Suspense fallback={<Squelette />}><Routes>
       <Route path="/admin" element={<Admin />} />
       <Route path="/admin/infos" element={<AdminInfos />} />
       <Route element={<Layout />}>
@@ -44,3 +45,7 @@ void Promise.race([chargerCategories(), new Promise(ok => setTimeout(ok, 3000))]
     </Routes></Suspense>
   </BrowserRouter>,
 ))
+
+// Prépare les pages les plus visitées quand le navigateur est libre, sauf en mode économie de données.
+const economie = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+if (!economie) setTimeout(() => { void import('./Fiche'); void import('./Panier') }, 4000)
