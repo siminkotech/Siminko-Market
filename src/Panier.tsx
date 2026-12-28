@@ -1,3 +1,5 @@
+import Champ from './Champ'
+import { User, Phone, MapPin } from 'lucide-react'
 import { api } from './api'
 import { useTurnstile } from './Turnstile'
 import { useEffect, useState, type FormEvent } from 'react'
@@ -10,7 +12,6 @@ import { enregistrerPaiement, usePaiement } from './paiementStore'
 import { useInfos } from './Etiquettes'
 import { lignesPanier, options } from './variantes'
 
-const champ = 'w-full rounded-lg border border-ink/20 bg-white px-3 py-2'
 
 export default function Panier() {
   const { produits, etat } = useBoutique()
@@ -79,12 +80,12 @@ export default function Panier() {
         </div>
       ))}
       {dispo.length > 0 && (
-        <form onSubmit={continuer} className="space-y-2">
+        <form onSubmit={continuer} className="carte space-y-4">
           <p className="text-xl font-semibold">Total : {argent(total, infos.devise)}</p>
           <h2 className="text-xl font-extrabold">Livraison</h2>
-          <input name="nom" required minLength={2} maxLength={80} aria-label="Nom" placeholder="Nom" autoComplete="name" key={`nom-${profil.nom ?? ''}`} defaultValue={paiement?.nom ?? profil.nom} className={champ} />
-          <input name="tel" type="tel" required pattern="\+?[0-9 ]{8,20}" title="Chiffres et espaces, avec + au début si besoin" aria-label="Téléphone" placeholder="Téléphone" autoComplete="tel" key={`tel-${profil.telephone ?? ''}`} defaultValue={paiement?.tel ?? profil.telephone} className={champ} />
-          <textarea name="adresse" required minLength={5} maxLength={300} aria-label="Adresse de livraison" placeholder="Adresse de livraison" key={`adresse-${profil.adresse ?? ''}`} defaultValue={paiement?.adresse ?? profil.adresse} className={champ} />
+          <Champ key={`nom-${profil.nom ?? ''}`} label="Nom complet" icone={User} name="nom" required minLength={2} maxLength={80} autoComplete="name" placeholder="Prénom et nom" defaultValue={paiement?.nom ?? profil.nom} />
+          <Champ key={`tel-${profil.telephone ?? ''}`} label="Téléphone" icone={Phone} name="tel" type="tel" inputMode="tel" required pattern="\+?[0-9 ]{8,20}" autoComplete="tel" placeholder="+224 620 00 00 00" aide="Chiffres et espaces, avec + au début si besoin." defaultValue={paiement?.tel ?? profil.telephone} />
+          <Champ long key={`adresse-${profil.adresse ?? ''}`} label="Adresse de livraison" icone={MapPin} name="adresse" required minLength={5} maxLength={300} autoComplete="street-address" placeholder="Quartier, commune, repère" defaultValue={paiement?.adresse ?? profil.adresse} />
           {!infos.numero && reglages.gn && <p role="alert">Le paiement n’est pas encore ouvert pour ce pays ({infos.nom}). Vous pouvez voir les prix ; pour payer maintenant, choisissez la Guinée.</p>}
           <p role="alert">{erreur}</p>
           {verif.widget}

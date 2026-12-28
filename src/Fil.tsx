@@ -51,8 +51,9 @@ export default function Fil({ client, moi }: { client: string; moi: 'client' | '
       </div>
       <form onSubmit={envoyer} className="mt-2 flex gap-2">
         <input value={texte} onChange={e => setTexte(e.target.value)} maxLength={1000} aria-label="Votre message" placeholder="Votre message" className="min-w-0 flex-1 rounded-lg border border-ink/20 bg-white px-3 py-2 text-[#0A102F]" />
-        <button disabled={envoi || !texte.trim()} className="rounded-lg bg-indigo px-4 py-2 font-semibold text-white disabled:opacity-50">Envoyer</button>
+        <button disabled={envoi || !texte.trim()} aria-busy={envoi} className="btn btn-bleu">Envoyer</button>
       </form>
+      {texte.length > 800 && <p className="text-right text-sm text-gris">{texte.length} / 1000</p>}
       <p role="alert">{erreur}</p>
     </div>
   )

@@ -1,3 +1,5 @@
+import Champ from './Champ'
+import { User, MessageSquare } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from './supabase'
@@ -55,12 +57,12 @@ export default function Avis({ produit }: { produit: number }) {
         </article>
       ))}
       {connecte ? (
-        <form onSubmit={publier} className="mt-3 max-w-md space-y-2">
+        <form onSubmit={publier} className="carte mt-3 max-w-md space-y-4">
           <p className="font-semibold">Donner mon avis (après livraison)</p>
-          <input name="nom" required minLength={2} maxLength={40} aria-label="Nom affiché" placeholder="Nom affiché" className="w-full rounded-lg border border-ink/20 bg-white px-3 py-2" />
-          <select name="note" aria-label="Note" defaultValue="5" className="rounded-lg border border-ink/20 bg-white px-3 py-2">{[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} sur 5</option>)}</select>
-          <textarea name="texte" required minLength={3} maxLength={500} aria-label="Votre avis" placeholder="Votre avis" className="w-full rounded-lg border border-ink/20 bg-white px-3 py-2" />
-          <button className="rounded-full bg-indigo px-6 py-2 font-semibold text-white">Publier</button>
+          <Champ label="Nom affiché" icone={User} name="nom" required minLength={2} maxLength={40} autoComplete="nickname" />
+          <label className="block font-semibold">Note<select name="note" defaultValue="5" className="block w-full">{[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} sur 5</option>)}</select></label>
+          <Champ long label="Votre avis" icone={MessageSquare} name="texte" required minLength={3} maxLength={500} rows={3} />
+          <button className="btn btn-plein w-full">Publier</button>
         </form>
       ) : <p><Link to="/compte" className="underline">Connectez-vous</Link> pour donner votre avis après livraison.</p>}
       <p role="status" className="mt-2 font-semibold">{message}</p>

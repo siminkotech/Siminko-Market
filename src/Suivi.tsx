@@ -1,3 +1,5 @@
+import Champ from './Champ'
+import { Hash, KeyRound } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { argent } from './pays'
@@ -8,7 +10,6 @@ import { options } from './variantes'
 type Suivi = { numero: number; statut: string; paiement: string; total: number; devise: string; creee_le: string; lignes: { nom: string; quantite: number; taille: string; couleur: string }[] }
 
 const ETAPES = [['nouvelle', 'Commande reçue'], ['payee', 'Paiement confirmé'], ['preparation', 'En préparation'], ['expedition', 'Expédiée'], ['livree', 'Livrée']]
-const champ = 'mt-1 block w-full rounded-lg border border-ink/20 bg-white px-3 py-2'
 
 function Resultat({ c }: { c: Suivi }) {
   // Le paiement et le statut se règlent séparément dans /admin.
@@ -69,14 +70,10 @@ export default function PageSuivi() {
   return (
     <div className="mx-auto max-w-lg space-y-4">
       <h1 className="text-3xl font-extrabold">Suivre ma commande</h1>
-      <form onSubmit={chercher} className="space-y-3">
-        <label className="block">Numéro de commande
-          <input name="numero" type="number" min="1" step="1" required defaultValue={derniere?.numero} className={champ} />
-        </label>
-        <label className="block">Code secret de suivi
-          <input name="code" required minLength={8} maxLength={12} autoComplete="off" autoCapitalize="characters" spellCheck={false} defaultValue={derniere?.code} className={champ} />
-        </label>
-        <button disabled={envoi} className="w-full rounded-lg bg-indigo py-3 font-semibold text-white disabled:opacity-50">{envoi ? 'Recherche…' : 'Voir ma commande'}</button>
+      <form onSubmit={chercher} className="carte space-y-4">
+        <Champ label="Numéro de commande" icone={Hash} name="numero" type="number" inputMode="numeric" min="1" step="1" required defaultValue={derniere?.numero} />
+        <Champ label="Code secret de suivi" icone={KeyRound} name="code" required minLength={8} maxLength={12} autoComplete="off" autoCapitalize="characters" spellCheck={false} defaultValue={derniere?.code} aide="Il figure sur la confirmation de votre commande." />
+        <button disabled={envoi} aria-busy={envoi} className="btn btn-plein w-full">{envoi ? 'Recherche…' : 'Voir ma commande'}</button>
       </form>
       <p role="status">{message}</p>
       {commande && <Resultat c={commande} />}

@@ -151,17 +151,17 @@ export default function Paiement() {
           <Link to="/panier" className="block text-center underline">Modifier ma commande</Link>
         </>
       ) : (
-        <form onSubmit={valider} className="space-y-3">
-          <label className="block cursor-pointer rounded-2xl border-2 border-dashed border-indigo/40 bg-white p-4 text-center focus-within:outline-3 focus-within:outline-sun">
+        <form onSubmit={valider} className="carte space-y-4">
+          <label onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); choisirCapture(e.dataTransfer.files[0]) }} className="block cursor-pointer rounded-2xl border-2 border-dashed border-indigo/40 bg-white p-4 text-center focus-within:outline-3 focus-within:outline-sun">
             {apercu
               ? <img src={apercu} alt="Aperçu de votre capture" className="mx-auto mb-3 max-h-64 rounded-lg" />
               : null}
             <span className="font-semibold">{capture ? 'Changer de capture' : 'Choisir la capture du paiement'}</span>
-            <span className="block text-sm">JPG, PNG ou WebP, 5 Mo maximum</span>
+            <span className="block text-sm">Ou glissez-la ici. JPG, PNG ou WebP, 5 Mo maximum</span>
             <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={e => choisirCapture(e.target.files?.[0])} />
           </label>
           <p role="alert">{erreur}</p>
-          <button disabled={!capture || envoi} className={bouton}>{envoi ? 'Envoi en cours…' : 'Téléverser la capture'}</button>
+          <button disabled={!capture || envoi} aria-busy={envoi} className="btn btn-plein w-full">{envoi ? 'Envoi en cours…' : 'Téléverser la capture'}</button>
           <a className="block text-center underline" href={lien} target="_blank" rel="noreferrer">Envoyer ma commande sur WhatsApp</a>
           <button type="button" className="block w-full underline" onClick={() => enregistrerPaiement({ ...paiement, etape: 1 })}>Revoir le numéro et le montant</button>
         </form>
