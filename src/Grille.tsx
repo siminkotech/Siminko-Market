@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import FenetreAchat from './FenetreAchat'
 import { categories, type Produit } from './data'
-import Etiquettes from './Etiquettes'
+import Etiquettes, { useInfos } from './Etiquettes'
 import { argent, PAYS, usePays } from './pays'
 import { changerQuantite, usePanier } from './panierStore'
 import { aDesOptions, cleLigne } from './variantes'
@@ -14,12 +14,14 @@ export default function Grille({ liste, centre, remplir }: { liste: Produit[]; c
   const { devise } = PAYS[usePays()]
   const panier = usePanier()
   const { produits } = useProduits()
+  const infos = useInfos()
   const recents = new Set(produits.map(p => p.id).sort((a, b) => b - a).slice(0, 4))
   // Avec taille ou couleur, la fenêtre d'achat demande d'abord le choix.
   function auPanier(p: Produit) {
     if (aDesOptions(p)) return setAchat(p)
     const cle = cleLigne(p.id)
-    changerQuantite(cle, (panier[cle] ?? 0) + 1)
+    const min = infos.find(i => i.produit_id === p.id)?.moq ?? 1
+    changerQuantite(cle, Math.max(min, (panier[cle] ?? 0) + 1))
     setAjoute(p.nom)
   }
   useEffect(() => {

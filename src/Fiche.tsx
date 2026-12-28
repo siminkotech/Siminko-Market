@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { categories } from './data'
 import Grille from './Grille'
 import Avis from './Avis'
-import Etiquettes from './Etiquettes'
+import Etiquettes, { useInfos } from './Etiquettes'
 import Choix from './Choix'
 import { changerQuantite, usePanier } from './panierStore'
 import { argent, PAYS, useBoutique, usePays } from './pays'
@@ -19,6 +19,8 @@ function Contenu({ id }: { id?: string }) {
   const { produits, etat } = useBoutique()
   const { devise, moyen } = PAYS[usePays()]
   const panier = usePanier()
+  const info = useInfos().find(i => String(i.produit_id) === id)
+  const min = info?.moq ?? 1
   const [choix, setChoix] = useState(0)
   const [nombre, setNombre] = useState(1)
   const [tailleChoisie, setTaille] = useState('')
@@ -44,7 +46,7 @@ function Contenu({ id }: { id?: string }) {
     if (tailles.length && !taille) return setManque('Choisissez une taille.')
     if (couleurs.length && !couleur) return setManque('Choisissez une couleur.')
     setManque('')
-    changerQuantite(cle, (panier[cle] ?? 0) + nombre)
+    changerQuantite(cle, (panier[cle] ?? 0) + Math.max(min, nombre))
     setNombre(1)
   }
   // Même catégorie d'abord, puis le reste ; les articles en stock avant les autres.
@@ -99,9 +101,9 @@ function Contenu({ id }: { id?: string }) {
             </div>
           : <div className="flex gap-2">
               <div className="flex items-center rounded-lg border border-ink/20 bg-white">
-                <button aria-label="Diminuer la quantité" className="px-4 py-3 text-xl" onClick={() => setNombre(Math.max(1, nombre - 1))}>−</button>
-                <span aria-live="polite" className="w-8 text-center">{nombre}</span>
-                <button aria-label="Augmenter la quantité" className="px-4 py-3 text-xl" onClick={() => setNombre(Math.min(20, nombre + 1))}>+</button>
+                <button aria-label="Diminuer la quantité" className="px-4 py-3 text-xl" onClick={() => setNombre(Math.max(min, nombre - 1))}>−</button>
+                <span aria-live="polite" className="w-8 text-center">{Math.max(min, nombre)}</span>
+                <button aria-label="Augmenter la quantité" className="px-4 py-3 text-xl" onClick={() => setNombre(Math.min(20, Math.max(min, nombre) + 1))}>+</button>
               </div>
               <button className="flex-1 rounded-lg bg-indigo py-3 font-semibold text-white" onClick={ajouter}>Ajouter au panier</button>
             </div>}
@@ -120,6 +122,10 @@ function Contenu({ id }: { id?: string }) {
         </dl>
       </div>
     </section>
+    {info?.documents && <section className="mt-3 rounded-2xl bg-white p-4 md:p-6">
+      <h2 className="mb-2 text-lg font-extrabold">Documents</h2>
+      <ul>{info.documents.split('\n').map(l => l.split('|').map(x => x.trim())).filter(([, u]) => u?.startsWith('https://')).map(([n, u]) => <li key={u}><a href={u} target="_blank" rel="noreferrer noopener" className="text-indigo underline">{n || 'Document'}</a></li>)}</ul>
+    </section>}
     <section className="mt-3 rounded-2xl bg-white p-4 md:p-6">
       <h2 className="mb-2 text-lg font-extrabold">Une question sur ce produit ?</h2>
       <p>Indiquez-nous la référence SM-{p.id}. <Link to="/contact" className="font-semibold text-indigo underline">Nous contacter</Link></p>

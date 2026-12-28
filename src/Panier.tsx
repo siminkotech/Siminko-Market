@@ -7,6 +7,7 @@ import { argent, PAYS, useBoutique, usePays } from './pays'
 import { useReglages } from './reglagesStore'
 import { changerQuantite, usePanier, viderPanier } from './panierStore'
 import { enregistrerPaiement, usePaiement } from './paiementStore'
+import { useInfos } from './Etiquettes'
 import { lignesPanier, options } from './variantes'
 
 const champ = 'w-full rounded-lg border border-ink/20 bg-white px-3 py-2'
@@ -19,6 +20,7 @@ export default function Panier() {
   const paiement = usePaiement()
   const aller = useNavigate()
   const panier = usePanier()
+  const fiches = useInfos()
   // Coordonnées du client connecté, pour ne pas les retaper.
   const [profil, setProfil] = useState<Record<string, string>>({})
   useEffect(() => { void supabase.auth.getSession().then(({ data }) => setProfil((data.session?.user.user_metadata ?? {}) as Record<string, string>)) }, [])
@@ -57,6 +59,7 @@ export default function Panier() {
     <div className="mx-auto max-w-lg space-y-4">
       <h1 className="text-3xl font-extrabold">Panier</h1>
       <p role="status">{etat || (!lignes.length && 'Votre panier est vide.')}</p>
+      {lignes.map(l => { const min = fiches.find(i => i.produit_id === l.p.id)?.moq ?? 1; return l.quantite < min ? <p key={`${l.p.id}${l.taille}${l.couleur}`} role="alert" className="font-semibold text-red-700">{l.p.nom} : minimum {min}. Augmentez la quantité avant de payer.</p> : null })}
       {paiement && paiement.etape > 1 && (
         <Link to="/paiement" className="block rounded-lg bg-sun p-3 text-center font-semibold">
           {paiement.etape === 3 ? 'Envoyer ma dernière commande sur WhatsApp' : 'Reprendre mon paiement en cours'}

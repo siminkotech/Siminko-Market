@@ -18,12 +18,14 @@ const Suivi = lazy(() => import('./Suivi'))
 const Panier = lazy(() => import('./Panier'))
 const Demande = lazy(() => import('./Demande'))
 const Fiche = lazy(() => import('./Fiche'))
+const AdminInfos = lazy(() => import('./AdminInfos'))
 
 // Attend les catégories, 3 secondes au plus.
 void Promise.race([chargerCategories(), new Promise(ok => setTimeout(ok, 3000))]).finally(() => createRoot(document.getElementById('root')!).render(
   <BrowserRouter>
     <Suspense fallback={<p role="status" className="p-8 text-center">Chargement…</p>}><Routes>
       <Route path="/admin" element={<Admin />} />
+      <Route path="/admin/infos" element={<AdminInfos />} />
       <Route element={<Layout />}>
         <Route path="/" element={<Accueil />} />
         <Route path="/demande" element={<Demande />} />
